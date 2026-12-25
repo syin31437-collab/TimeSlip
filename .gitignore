@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.env.*
+*.log
+*.sqlite*
+*.zip
+*.tgz
+*.py[cod]
+__pycache__/
+node_modules/
+.venv/
+.coverage
+dist/
+.cache/
+.pytest_cache/
