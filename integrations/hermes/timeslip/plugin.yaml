@@ -1,0 +1,5 @@
+name: timeslip
+version: 0.2.0
+description: "Branch a protected Hermes conversation together with its native notes, preferences, session search and managed text files."
+author: Alex
+license: Apache-2.0

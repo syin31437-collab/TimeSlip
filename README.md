@@ -1,8 +1,8 @@
 # TimeSlip · Agent 对话回档插件
 
-TimeSlip 给 **QwenPaw 和 DeepSeek Harness（DSH Web）** 加了一个操作。选中一句已经发过的话，带着之前的对话、专属记忆和受管文本文件，回到这句话**发送之前**。原来的尝试还在，你可以换个问法，看看这次会发生什么。
+TimeSlip 给 **QwenPaw、DeepSeek Harness（DSH Web）和 Hermes Agent** 加了一个操作。选中一句已经发过的话，带着之前的对话、专属记忆和受管文本文件，回到这句话**发送之前**。原来的尝试还在，你可以换个问法，看看这次会发生什么。
 
-[English](README.en.md) · [一分钟演示](https://github.com/user-attachments/assets/6fd7bbc8-5016-4293-8053-ef76c0b38c9a) · [下载安装包](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.1.0) · [跑一次 TimeSlip Bench](bench/README.md) · [原版技术帖](https://github.com/agentscope-ai/QwenPaw/discussions/9467)
+[English](README.en.md) · [一分钟演示](https://github.com/user-attachments/assets/6fd7bbc8-5016-4293-8053-ef76c0b38c9a) · [下载安装包](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.2.0) · [跑一次 TimeSlip Bench](bench/README.md) · [原版技术帖](https://github.com/agentscope-ai/QwenPaw/discussions/9467)
 
 ## 1. 为什么不直接开个新对话？
 
@@ -27,11 +27,14 @@ TimeSlip 给 **QwenPaw 和 DeepSeek Harness（DSH Web）** 加了一个操作。
 | [QwenPaw 插件市场](https://platform.agentscope.io/plugins/timeslip) | 从这句重说、另试一次、切换、撤销、采用，按需授权扩展工具 | QwenPaw 2.3.1，插件 2.1.3 |
 | [DSH 插件](integrations/dsh/README.md) | 通过原生命令创建平行会话，在侧栏切换，受管文件和记忆随会话走 | DSH Web 0.3.0-rc.4，插件 0.1.0 |
 | [Python Core](#5-把它接到自己的-agent) | 把同样的回档语义接到自己的 Agent，零运行时依赖 | Python 3.10+，单进程 |
+| [Hermes CLI 插件](integrations/hermes/README.md) | 原生记忆提炼、用户偏好和会话检索随分支恢复，支持只读提问、切换和采用 | Hermes Agent 0.17.0，插件 0.2.0 |
 | [Hermes Skill](skills/timeslip-audit/SKILL.md) | 检查提示词快照、长期记忆与历史检索的不同步现象。仅诊断 | Hermes Agent 0.17.0 |
 
 **QwenPaw**　安装后在新聊天右上角点「开启回档」。在想改的消息下点「从这句重说」，编辑回填的原话再发。想把两个结果都留着就点「另试一次」。在「尝试」里切换，点「采用」可将当前尝试设为主线，旧主线仍然保留。[完整操作和工具权限](integrations/qwenpaw/plugin/README.md)
 
-**DSH Web**　下载 [dsh-timeslip-0.1.0.tgz](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/dsh-timeslip-0.1.0.tgz)，在下载目录执行。使用上表的 DSH 版本、Node 24 和 pnpm 10。
+**Hermes**　[安装插件](integrations/hermes/README.md)后运行 `hermes timeslip --chat transit`。输入 `/slip list` 找到想改的那句，`/slip fork 2` 从第二句之前另试，`/slip back` 返回，`/slip adopt` 采用。想先问一句又不留下这次问答，可以用 `/slip peek 目前的预算是多少？`。这个命令使用模型，`/slip state` 和 `/slip search 关键词` 则只在本地查询。
+
+**DSH Web**　可以在「插件」里启用实验性的「自定义插件索引」，在「发现」中添加[作者维护的索引](https://raw.githubusercontent.com/syin31437-collab/TimeSlip/main/index.json)。也可以下载 [dsh-timeslip-0.1.0.tgz](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/dsh-timeslip-0.1.0.tgz)，在下载目录执行。使用上表的 DSH 版本、Node 24 和 pnpm 10。
 
 ```sh
 dsh plugin --profile web add "$PWD/dsh-timeslip-0.1.0.tgz"
@@ -83,7 +86,9 @@ DSH 的原生分叉沿用了同一个工作目录。只把聊天截断，下一�
 | 回档 | 将当前路径指向目标消息的父节点，旧路径可访问 | `sessionController.fork` 截到上一轮结束。若当时有排队输入，拒绝该切点 |
 | 模型可见范围 | 只取当前路径。QwenPaw 切换后需重新授权扩展 | 限制当前 Agent 的工具列表和执行入口，只保留受管工具 |
 
-两套适配器遵循相同的行为约定。DSH 直接使用原生事件日志，无需启动 Python 服务。不同宿主的存档不能直接互导。
+**Hermes** 每次在独立进程中恢复选中位置的 `MEMORY.md`、`USER.md`、带全文索引的 `state.db` 和受管文件。每轮有独立的原生会话 ID。后台提炼结束后才保存，检索时连默认配置的搜索范围也限定在恢复出的目录内。受保护入口使用独立聊天，不接管已有的普通会话。
+
+三套适配器遵循相同的回档约定。DSH 直接使用原生事件日志，无需启动 Python 服务。不同宿主的存档不能直接互导。
 
 **隔离范围**限于插件管理的交互状态。宿主注入的内容、其他插件、共享目录、下载副本、全局记忆、外部 MCP 服务、模型权重和运行日志都可能独立存在。重新授权后也可能查回旧信息。这里提供的是逻辑隔离，不能代替操作系统沙箱或安全删除。
 
@@ -115,6 +120,24 @@ assert b"OMEGA-739" in t.dump()
 
 ## 6. 验收看请求，不问模型记不记得
 
+### 三端 DeepSeek Flash 实测
+
+在三套临时环境里写入相同的预算变化和事故，回到事故之前，再询问它能查到的全部历史。每个宿主一次完整运行，表中统计实际发送的模型请求，包含抵达测试端点的辅助请求。
+
+| 宿主 | 回档前 | 回档后 | 回档后含旧标记的请求 |
+| --- | ---: | ---: | ---: |
+| QwenPaw | 4 | 4 | 0 |
+| DSH Web | 7 | 5 | 0 |
+| Hermes | 6 | 7 | 0 |
+
+Hermes 还自动把一个随机称呼写进了用户偏好。回档后，我们试了全文检索、浏览历史、按旧会话 ID 读取、带默认配置名查找和按消息位置读取。旧尝试仍可切回，新分支没有查到那次事故。三端都读回了 100，随后能独立写入 150。
+
+一次测试只能说明这 **16 次回档后请求中未检出所查标记**。语义改写、自动压缩、外部记忆和服务商内部缓存仍未验证。QwenPaw 的请求里有「保留沿河步道」，模型回答时却漏掉了这条决定。保留下来的信息，模型也可能没用上。
+
+[付费实验协议、异常和重试](bench/deepseek.md) · [逐项结果与请求摘要](bench/deepseek-results.json)
+
+### 本地脚本对照
+
 [TimeSlip Bench](bench/README.md) 在临时环境中启动真实宿主，安装本仓库构建的插件。脚本模型让两端执行相同的写入、分叉、换模型标识、重读、独立改写和重启。每次运行给旧提示词、回复、文件和记忆加不同标记，逐个检查新分支的 5 次主对话请求。
 
 | 宿主 | 观测位置 | 主对话请求 | PASS | FAIL | UNVERIFIED |
@@ -126,7 +149,7 @@ assert b"OMEGA-739" in t.dump()
 
 **真模型记录**　此前独立用 QwenPaw 2.3.1、TimeSlip 2.1.3、DeepSeek Flash、Skill 和只读 MCP 做过一次测试。B 阶段查到的核验码出现在 11 次 HTTP 请求中的第 6–9 次，在回档后的第 10、11 次均未检出。文件恢复到 A 的哈希值，预算从 60 回到 100。[实验条件与局限](docs/evidence.md)
 
-**Hermes 的反例**　写入一条合成历史后，当前系统提示词中的记忆快照仍然没变，历史搜索已经能找到新记录。重新加载同一份配置，新笔记和用户偏好也出现了。只有写入前复制的测试目录没有这些新数据。[可安装的诊断 Skill](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/timeslip-audit-0.1.0.zip) 和 [观测结果](bench/hermes.json) 只验证显式写入与可检索性，尚未覆盖自动提炼或原生回档。安装时把解压出的 `timeslip-audit` 目录放在 Hermes 当前配置的 `skills/` 下，避免覆盖已有同名目录。[独立复现步骤](bench/README.md#hermes-memory-probe)
+**Hermes 普通存储的对照**　写入一条合成历史后，当前系统提示词中的记忆快照仍然没变，历史搜索已经能找到新记录。重新加载同一份配置，新笔记和用户偏好也出现了。只有写入前复制的测试目录没有这些新数据。[可安装的诊断 Skill](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/timeslip-audit-0.1.0.zip) 和 [观测结果](bench/hermes.json) 只验证显式写入与可检索性。上面的 CLI 插件另外测了自动提炼。安装时把解压出的 `timeslip-audit` 目录放在 Hermes 当前配置的 `skills/` 下，避免覆盖已有同名目录。[独立复现步骤](bench/README.md#hermes-memory-probe)
 
 ## 7. 能省 token 吗？
 

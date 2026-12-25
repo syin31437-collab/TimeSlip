@@ -1,8 +1,8 @@
 # TimeSlip · rewind an agent before a prompt
 
-TimeSlip is a plugin for **QwenPaw** and **DeepSeek Harness (DSH Web)**. Pick an earlier instruction. Try a different one with the conversation, managed text files and explicit notes as they were just before you sent it. You can still open the original attempt.
+TimeSlip is a plugin for **QwenPaw**, **DeepSeek Harness (DSH Web)** and **Hermes Agent**. Pick an earlier instruction. Try a different one with the conversation, managed text files and explicit notes as they were just before you sent it. You can still open the original attempt.
 
-[中文](README.md) · [60-second film](https://github.com/user-attachments/assets/6fd7bbc8-5016-4293-8053-ef76c0b38c9a) · [Downloads](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.1.0) · [Run the Bench](bench/README.md)
+[中文](README.md) · [60-second film](https://github.com/user-attachments/assets/6fd7bbc8-5016-4293-8053-ef76c0b38c9a) · [Downloads](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.2.0) · [Run the Bench](bench/README.md)
 
 ## Why keep any history?
 
@@ -18,9 +18,22 @@ A fresh chat loses the decisions that never made it into the file. Continuing pr
 
 ## Install
 
-**[QwenPaw 2.3.1](https://platform.agentscope.io/plugins/timeslip)** · Install plugin 2.1.3 and enable it in a new chat with a tool-capable model. Under the instruction you would change, choose **从这句重说** to edit the original prompt or **另试一次** to branch. Open **尝试** to switch. **采用** promotes the selected attempt and keeps the previous main one. See [tool permissions](integrations/qwenpaw/plugin/README.md) before enabling MCP or Skills.
+**[QwenPaw 2.3.1](https://platform.agentscope.io/plugins/timeslip)** · Install plugin 2.1.3 and start a new chat with a tool-capable model. The plugin controls in this release are in Chinese, even if your host is in English. Match the labels below.
 
-**[DSH Web 0.3.0-rc.4](integrations/dsh/README.md)** · Download [the tarball](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/dsh-timeslip-0.1.0.tgz) and run the following from its directory with Node 24 and pnpm 10.
+| What you want to do | Button in QwenPaw | Where to look |
+| --- | --- | --- |
+| Enable rewind | 开启回档 | Top right of a new chat, before sending your first prompt |
+| Edit and resend an earlier prompt | 从这句重说 | Below your original message |
+| Try another version and keep both | 另试一次 | Below the message where you want to branch |
+| Switch between versions | 尝试 | TimeSlip panel |
+| Return to the main version | ← 主线 | While viewing an alternative |
+| Make this version the main one | 采用 | The previous main version stays available |
+
+Protected chats use their own memory and text files. To grant temporary access to configured MCP tools, choose **Tools** (工具) → **Use on this page** (本页使用). Re-authorize after a rewind or switch. External actions persist. [Detailed permissions in Chinese](integrations/qwenpaw/plugin/README.md)
+
+**[Hermes Agent 0.17.0](integrations/hermes/README.md)** · Install the native CLI plugin and run `hermes timeslip --chat transit`. Use `/slip fork 2` to branch before turn two, `/slip back` to return and `/slip adopt` to promote. The plugin waits for native background review and restores a private home containing MEMORY.md, USER.md, a SQLite session database with its full-text index and managed files. `/slip peek QUESTION` asks the model without committing a turn. Existing ordinary sessions and external providers remain outside this protection.
+
+**[DSH Web 0.3.0-rc.4](integrations/dsh/README.md)** · In Plugins, enable experimental custom plugin indexes and add [the publisher index](https://raw.githubusercontent.com/syin31437-collab/TimeSlip/main/index.json) under Discover. Alternatively, download [the tarball](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/dsh-timeslip-0.1.0.tgz) and run the following from its directory with Node 24 and pnpm 10.
 
 ```sh
 dsh plugin --profile web add "$PWD/dsh-timeslip-0.1.0.tgz"
@@ -77,6 +90,12 @@ Use one [Timeline](timeslip_core/__init__.py) per chat in a single process. Buil
 
 ## What the experiments show
 
+**Live DeepSeek Flash audit** · We captured 33 outgoing requests in three completed host runs. None of the 16 post-fork requests contained the tested abandoned markers (QwenPaw 0/4, DSH Web 0/5, Hermes 0/7). The Hermes reviewer persisted a test salutation before the fork. We checked full-text lookup, session browsing, direct and profile-qualified ID reads and message windows after the fork. Each adapter recovered 100 and independently wrote 150. Semantic paraphrases, automatic compression, external memory and provider caches remain unverified. QwenPaw retained a chat-only decision in the request that the model omitted from its reply.
+
+[Protocol and limitations](bench/deepseek.md) · [Recorded checks and HTTP body digests](bench/deepseek-results.json)
+
+### Scripted controls
+
 [TimeSlip Bench](bench/README.md) boots actual hosts with scripted local models. It checks every main request after the fork for abandoned markers and preserved decisions, reads both stores through tools before overwriting them, changes the model ID and reopens the persisted sessions.
 
 | Capture point | Main calls | PASS | FAIL | UNVERIFIED |
@@ -88,7 +107,7 @@ Use one [Timeline](timeslip_core/__init__.py) per chat in a single process. Buil
 
 A separate DeepSeek Flash run on QwenPaw used a Skill and read-only MCP service. A lookup code appeared in requests 6–9 of 11 and was absent from both post-rewind requests. [Evidence and limitations](docs/evidence.md)
 
-**Hermes Agent 0.17.0** · Our [diagnostic Skill](skills/timeslip-audit/SKILL.md) found a later record through session search while the prompt's memory snapshot was unchanged. Reloading the shared profile exposed later notes and preferences too. The pre-change copy contained only earlier test data. This [probe](bench/hermes.json) covers explicit writes. Automatic extraction and native rewind are untested. The Skill does not rewind Hermes.
+**Hermes Agent 0.17.0** · Our [diagnostic Skill](skills/timeslip-audit/SKILL.md) found a later record through session search while the prompt's memory snapshot was unchanged. Reloading the shared profile exposed later notes and preferences too. The pre-change copy contained only earlier test data. This [probe](bench/hermes.json) covers explicit writes. The CLI plugin separately tests automatic extraction. Hermes' own /rewind remains untested. The Skill does not rewind Hermes.
 
 **Trackpad experiment** · Six samples per recovery path, one failed trajectory, DeepSeek Flash, TimeSlip 1.2.1.
 

@@ -2,6 +2,12 @@
 
 A reproducible check of the input to an agent after a fork. The hosts and their persistence are real. The model responses are scripted, so there is no API key, task-quality score or token-saving estimate. Use a disposable development environment. Installation can access package registries.
 
+## Three hosts
+
+For the [DeepSeek Flash audit](deepseek.md) use the separate, opt-in paid runner. [Recorded results](deepseek-results.json) include a digest of each body forwarded to the model provider.
+
+For a local test, set `HERMES_SRC` to your Hermes Agent 0.17.0 source installation with its `venv/bin/python` (defaults to `~/.hermes/hermes-agent`). Run `python3 -B bench/run.py hermes` to test just Hermes or choose `all` with the environment below to include QwenPaw and DSH. The Hermes fixture exercises the native memory reviewer, search and read-only peek through a scripted loopback server. Its extra P and D phases follow the live protocol. [Three-host scripted grades](offline-three.json).
+
 ## Run
 
 Tested on macOS with Python 3.12, QwenPaw 2.3.1, Node 24.22.3, npm, pnpm 10.34.10 and the npm build of DSH 0.3.0-rc.4. Run from the repository root, with Node and npm available. You can install only one host and replace `both` with `qwenpaw` or `dsh`.

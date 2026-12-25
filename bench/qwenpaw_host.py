@@ -135,7 +135,7 @@ def tool(name, **kw):
 
 
 class Server:
-    def __init__(self, stack):
+    def __init__(self, stack, live_url=None):
         self.root = Path(
             stack.enter_context(tempfile.TemporaryDirectory(prefix="ts-store-"))
         ).resolve()
@@ -178,7 +178,8 @@ class Server:
                     "name": name,
                     "api_key": "synthetic-local",
                     "chat_model": "OpenAIChatModel",
-                    "default_base_url": f"http://127.0.0.1:{srv.server_port}/v1",
+                    "default_base_url": live_url
+                    or f"http://127.0.0.1:{srv.server_port}/v1",
                     "auto_discover": False,
                     "models": [{"id": srv.model, "name": srv.model, "is_free": True}],
                 },

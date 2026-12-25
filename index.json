@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "title": { "en": "TimeSlip", "zh": "TimeSlip 对话回档" },
+  "description": { "en": "Publisher-maintained plugin index by Alex.", "zh": "由 TimeSlip 作者 Alex 维护的插件索引。" },
+  "plugins": [
+    {
+      "name": "dsh-timeslip",
+      "title": { "en": "TimeSlip", "zh": "TimeSlip 对话回档" },
+      "author": "Alex",
+      "description": {
+        "en": "Fork a DSH Web conversation before a prompt. Managed text files and notes follow the selected history. Only the TimeSlip tool is available during protection.",
+        "zh": "从某句话发送前另试一次，保留原对话。插件内文本与记忆一同回档，保护期间只提供 TimeSlip 工具。"
+      },
+      "homepage": "https://github.com/syin31437-collab/TimeSlip/tree/main/integrations/dsh",
+      "repository": { "url": "https://github.com/syin31437-collab/TimeSlip", "directory": "integrations/dsh" },
+      "metadata": { "keywords": ["agent-memory", "rewind", "dsh-plugin", "conversation-branching", "记忆", "回档"] },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1798180256,
+          "engines": { "dsh": "0.3.0-rc.4" },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/syin31437-collab/TimeSlip",
+            "commit": "11d7240528c250327768936806ceb5ce3473bced",
+            "path": "integrations/dsh"
+          }
+        }
+      ]
+    }
+  ]
+}

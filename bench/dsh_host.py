@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.3.0-rc.4"
 
 
-def run(scenario):
+def run(scenario, live_url=None):
     binary = shutil.which("dsh")
     if not binary:
         raise RuntimeError("dsh not found. See bench/README.md")
@@ -56,7 +56,11 @@ def run(scenario):
             (archive,) = root.glob("dsh-timeslip-*.tgz")
             install([binary, "plugin", "--profile", "web", "add", str(archive)], work)
             patch = root / "driver.yml"
-            plugin = ROOT / "bench/dsh-driver.mjs"
+            plugin = ROOT / (
+                "bench/dsh-live.mjs" if live_url else "bench/dsh-driver.mjs"
+            )
+            if live_url:
+                env["TS_URL"] = live_url
             patch.write_text(
                 "- insert:\n    - id: timeslip-fixture\n      name: "
                 + json.dumps(str(plugin))
@@ -74,7 +78,7 @@ def run(scenario):
                     stderr=subprocess.STDOUT,
                 )
                 try:
-                    deadline = time.monotonic() + 65
+                    deadline = time.monotonic() + (320 if live_url else 65)
                     while not out.exists() and not failure.exists():
                         if proc.poll() is not None or time.monotonic() > deadline:
                             raise RuntimeError(

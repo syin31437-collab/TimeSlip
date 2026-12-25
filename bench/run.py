@@ -77,7 +77,10 @@ def grade(case, trace):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "host", choices=["qwenpaw", "dsh", "both"], default="both", nargs="?"
+        "host",
+        choices=["qwenpaw", "dsh", "both", "hermes", "all"],
+        default="both",
+        nargs="?",
     )
     parser.add_argument(
         "--output", type=Path, help="Save grades only, never raw requests"
@@ -86,10 +89,11 @@ def main():
     fixture = scenario()
     results = {}
     failed = False
-    for host in ["qwenpaw", "dsh"] if args.host == "both" else [args.host]:
+    hosts = {"both": ["qwenpaw", "dsh"], "all": ["qwenpaw", "dsh", "hermes"]}
+    for host in hosts.get(args.host, [args.host]):
         try:
             trace = import_module(host + "_host").run(fixture)
-            result = grade(fixture, trace)
+            result = trace if host == "hermes" else grade(fixture, trace)
             results[host] = result
             print(host, result["calls"], flush=True)
             for name, status in result["checks"].items():
