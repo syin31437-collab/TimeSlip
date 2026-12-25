@@ -12,6 +12,12 @@ An exploratory experiment with an earlier TimeSlip build (1.2.1) used one failed
 | Fresh chat with the latest file | 6/6 | 0/6 |
 | Rewind and revise | 6/6 | 6/6 |
 
+The trajectory had eight earlier turns (including three scripted decisions), six unsuccessful repair attempts and five changes written to disk. The three decisions were a display name, a shortcut and a navigation threshold. The improved prompt asked for continuous scrolling, stopping between screens and easily reversing direction.
+
+A stricter check also required all original functionality. The scores were 3/6, 0/6 and 6/6 respectively. The entire difference between continuing and rewinding came from PageDown moving less than a full viewport in three samples. Dropping that check removes the observed gap.
+
+Mean token totals for recovery alone were 44,224, 41,559 and 40,961. Relative to continuing, the average decrease for rewinding including shared exploration was (44,224 − 40,961) / (264,934 + 44,224) ≈ 1.06%. This is token volume, not a bill. The fresh-chat mean excludes the extra follow-up.
+
 The first fresh-chat sample needed 92 more characters to recover the decisions. We did not time human effort. All paths fixed scrolling. One task with repeated sampling cannot establish a general speed, accuracy or token advantage. Browser wheel events are a proxy for a physical trackpad.
 
 ## QwenPaw adapter 2.1.3

@@ -1,0 +1,31 @@
+{
+  "name": "dsh-timeslip",
+  "version": "0.1.0",
+  "description": "Fork a DSH Web chat before a user turn, with branch-local notes and text files",
+  "author": "Alex",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./index.js",
+  "files": [
+    "index.js",
+    "journal.js",
+    "cordis.patch.yml",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/syin31437-collab/TimeSlip.git",
+    "directory": "integrations/dsh"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "timeslip",
+    "agent-memory"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

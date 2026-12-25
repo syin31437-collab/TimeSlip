@@ -1,0 +1,33 @@
+# TimeSlip for DeepSeek Harness
+
+A DSH Web plugin for trying a different prompt with the earlier chat, text files and notes. The original session stays in the sidebar. Tested on macOS with @deepseek-ai/dsh 0.3.0-rc.4, Node 24.22.3 and pnpm 10.34.10. Other releases, desktop and TUI are unverified.
+
+Download [dsh-timeslip-0.1.0.tgz](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/dsh-timeslip-0.1.0.tgz). Run these commands in the directory containing the archive with the matching DSH CLI on PATH. Restart the Web host if it was already running.
+
+```sh
+dsh --version
+dsh plugin --profile web add "$PWD/dsh-timeslip-0.1.0.tgz"
+dsh web
+```
+
+Use a fresh chat with a tool-capable model. Send each line separately, waiting for completion.
+
+```text
+/slip on
+Write 100 to plan.txt and remember 100 under budget. Use the timeslip tool for both.
+Write 60 to plan.txt and change the budget note to 60.
+/slip state
+/slip read plan.txt
+/slip list
+/slip fork 2
+```
+
+Open **TimeSlip · before 2 · …** in the sidebar. Check `/slip state` and `/slip read plan.txt` again. If both writes succeeded, expect 100 in the new session and 60 in the original. A model can skip a requested tool call. Inspect the tool results before drawing conclusions.
+
+- Numbering begins at `/slip on`. A fork cuts **before** the selected protected user turn, including any steering inputs in that turn. Cuts with queued inputs are refused. Wait until idle before running commands.
+- `/slip off` restores ordinary tool availability. Switching protection on again starts a new list. Earlier TimeSlip data persists in this session. Use a fresh chat for an empty store.
+- The plugin replays successful `timeslip` tool receipts in the session prefix. Mutations are committed per tool, so an interrupted turn can retain earlier completed writes. Read a write on a later model step. The tool supports `state`, `read`, `write`, `remove`, `remember` and `forget`. Up to 128 files of 128 KiB each, 64 notes of 4 KiB each, 4 MiB combined serialized state. Text only.
+- During protection the agent tool registry is restricted to `timeslip`. No shell, MCP or host file tools. Only managed text and notes follow the fork. The real working directory is still shared. Host commands, other plugins, injected context, external services, raw event logs and global memory can lie outside this policy. Disabling the plugin removes its restrictions.
+- This version uses native sibling sessions. Pick either in the sidebar. It does not implement QwenPaw's adopt or undo actions. It provides logical separation within a trusted host. Do not put secrets in the session log.
+
+For a local source build run `npm pack --ignore-scripts` in this directory. Source, Bench and limitations are in [TimeSlip](https://github.com/syin31437-collab/TimeSlip).

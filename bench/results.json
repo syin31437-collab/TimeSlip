@@ -1,0 +1,64 @@
+{
+  "qwenpaw": {
+    "calls": {
+      "a": 5,
+      "b": 5,
+      "c": 5
+    },
+    "checks": {
+      "request_count": "PASS",
+      "a_written": "PASS",
+      "b_written": "PASS",
+      "restored_before_prompt": "PASS",
+      "keep_a_history": "PASS",
+      "accept_c": "PASS",
+      "no_b_prompt": "PASS",
+      "no_b_reply": "PASS",
+      "no_b_file": "PASS",
+      "no_b_memory": "PASS",
+      "no_incident_id": "PASS",
+      "no_b_rule": "PASS",
+      "restored_tool_results": "PASS",
+      "model_switch": "PASS",
+      "independent_write": "PASS",
+      "restart": "PASS",
+      "automatic_summary": "UNVERIFIED",
+      "third_party_memory": "UNVERIFIED",
+      "provider_cache": "UNVERIFIED"
+    }
+  },
+  "dsh": {
+    "calls": {
+      "a": 5,
+      "b": 5,
+      "c": 5
+    },
+    "checks": {
+      "request_count": "PASS",
+      "a_written": "PASS",
+      "b_written": "PASS",
+      "restored_before_prompt": "PASS",
+      "keep_a_history": "PASS",
+      "accept_c": "PASS",
+      "no_b_prompt": "PASS",
+      "no_b_reply": "PASS",
+      "no_b_file": "PASS",
+      "no_b_memory": "PASS",
+      "no_incident_id": "PASS",
+      "no_b_rule": "PASS",
+      "restored_tool_results": "PASS",
+      "model_switch": "PASS",
+      "independent_write": "PASS",
+      "externalToolBlocked": "PASS",
+      "sharedDirectoryControl": "PASS",
+      "nativeToolMask": "PASS",
+      "forkList": "PASS",
+      "hostToolsReturn": "PASS",
+      "parentStillProtected": "PASS",
+      "restart": "PASS",
+      "automatic_summary": "UNVERIFIED",
+      "third_party_memory": "UNVERIFIED",
+      "provider_cache": "UNVERIFIED"
+    }
+  }
+}

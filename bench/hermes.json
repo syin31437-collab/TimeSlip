@@ -1,0 +1,23 @@
+{
+  "same_session": {
+    "prior_note": true,
+    "prior_search": true,
+    "later_note": false,
+    "later_preference": false,
+    "later_search": true
+  },
+  "reloaded_shared_home": {
+    "prior_note": true,
+    "prior_search": true,
+    "later_note": true,
+    "later_preference": true,
+    "later_search": true
+  },
+  "pre_change_copy": {
+    "prior_note": true,
+    "prior_search": true,
+    "later_note": false,
+    "later_preference": false,
+    "later_search": false
+  }
+}
