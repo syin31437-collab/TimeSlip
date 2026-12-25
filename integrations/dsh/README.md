@@ -2,6 +2,14 @@
 
 A DSH Web plugin for trying a different prompt with the earlier chat, text files and notes. The original session stays in the sidebar. Tested on macOS with @deepseek-ai/dsh 0.3.0-rc.4, Node 24.22.3 and pnpm 10.34.10. Other releases, desktop and TUI are unverified.
 
+### Language in the 0.2.0 development build
+
+Run `/slip lang` to check the current setting, even before `/slip on`. Use `/slip lang en` for English, `/slip lang zh` for Simplified Chinese and `/slip lang auto` to follow DSH again. The preference belongs to the Web profile. An explicit DSH language takes precedence over the browser in auto mode. When DSH follows the browser, the latest connected owner to report a language sets the profile fallback. Before a browser connects, the server locale is used. Other languages fall back to English. Earlier command results and session titles keep their original wording.
+
+默认跟随 DSH，可用 `/slip lang zh` 切到简体中文，`/slip lang en` 切到英文，`/slip lang auto` 恢复跟随。设置保存在当前 Web 配置中。
+
+### Published version
+
 Download [dsh-timeslip-0.1.0.tgz](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/dsh-timeslip-0.1.0.tgz). Run these commands in the directory containing the archive with the matching DSH CLI on PATH. Restart the Web host if it was already running.
 
 ```sh

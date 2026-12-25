@@ -18,18 +18,20 @@ A fresh chat loses the decisions that never made it into the file. Continuing pr
 
 ## Install
 
+**Language controls in the development builds** · The QwenPaw 2.2.0, DSH 0.2.0 and Hermes 0.3.0 plugins follow the host language by default. In QwenPaw open **TimeSlip → Settings → Language**. In DSH or Hermes run `/slip lang en`, `/slip lang zh` or `/slip lang auto`. This preference survives rewinds. The downloads below predate these controls.
+
 **[QwenPaw 2.3.1](https://platform.agentscope.io/plugins/timeslip)** · Install plugin 2.1.3 and start a new chat with a tool-capable model. The plugin controls in this release are in Chinese, even if your host is in English. Match the labels below.
 
-| What you want to do | Button in QwenPaw | Where to look |
+| English control in the development build | Chinese control in 2.1.3 and later | Where to look |
 | --- | --- | --- |
 | Enable rewind | 开启回档 | Top right of a new chat, before sending your first prompt |
-| Edit and resend an earlier prompt | 从这句重说 | Below your original message |
-| Try another version and keep both | 另试一次 | Below the message where you want to branch |
-| Switch between versions | 尝试 | TimeSlip panel |
-| Return to the main version | ← 主线 | While viewing an alternative |
-| Make this version the main one | 采用 | The previous main version stays available |
+| Edit and retry | 从这句重说 | Below your original message |
+| Try another way | 另试一次 | Below the message where you want to branch |
+| Attempts | 尝试 | TimeSlip panel |
+| ← Main | ← 主线 | While viewing an alternative |
+| Make main | 采用 | The previous main version stays available |
 
-Protected chats use their own memory and text files. To grant temporary access to configured MCP tools, choose **Tools** (工具) → **Use on this page** (本页使用). Re-authorize after a rewind or switch. External actions persist. [Detailed permissions in Chinese](integrations/qwenpaw/plugin/README.md)
+Protected chats use their own memory and text files. To grant temporary access to configured MCP tools, choose **Tools** (工具) → **Allow on this page** (本页使用). Re-authorize after a rewind or switch. External actions persist. [Tool permissions](integrations/qwenpaw/plugin/README.md)
 
 **[Hermes Agent 0.17.0](integrations/hermes/README.md)** · Install the native CLI plugin and run `hermes timeslip --chat transit`. Use `/slip fork 2` to branch before turn two, `/slip back` to return and `/slip adopt` to promote. The plugin waits for native background review and restores a private home containing MEMORY.md, USER.md, a SQLite session database with its full-text index and managed files. `/slip peek QUESTION` asks the model without committing a turn. Existing ordinary sessions and external providers remain outside this protection.
 

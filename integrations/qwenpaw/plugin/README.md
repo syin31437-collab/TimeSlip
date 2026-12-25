@@ -1,10 +1,24 @@
-# TimeSlip 2.1.3 · 回到那句话之前
+# TimeSlip 2.2.0 · 回到那句话之前
+
+## English quick start
+
+Install the 2.2.0 ZIP in QwenPaw 2.3.1 and enable the plugin. Open a new chat, select a tool-capable model and choose **Enable rewind** before your first message. The plugin follows QwenPaw by default. Choose **Settings → Language** to switch to English or Simplified Chinese. Before protection starts, the language selector is on the opening panel. The choice is saved in this browser.
+
+- **Edit and retry** rewinds to just before a message and puts your prompt back in the composer. **Undo rewind** takes you back before you continue.
+- **Try another way** keeps both attempts. Open **Attempts** to switch or **Make main** to keep the selected one as your main chat. The former main stays available.
+- **Files** lists managed UTF-8 text files and private memory. Download files separately. The shared workspace is not updated automatically.
+- **Tools** controls MCP and web search. Page access lasts up to eight hours. Next-turn access lasts up to ten minutes. Rewinding, refreshing or switching attempts ends access. Browser and screenshot access can expose private content to your model. Review individual approvals carefully. Rewinding cannot undo external actions, network requests or downloads.
+- Existing chats import text from up to 100 recent messages on first activation. Local archives persist across restarts. Export anything you need before clearing an archive or uninstalling.
+
+## 中文
+
+默认跟随 QwenPaw。可在「设置 → 语言」中切换简体中文或 English。未开启保护时直接打开右上角面板即可切换。偏好保存在当前浏览器，切换语言不会改动历史消息、文件或记忆。
 
 在 QwenPaw 的原生聊天里换一种说法，保留之前做对的决定。你知道上次发生了什么，当前尝试的模型只接收沿途的对话、专属记忆和本轮可用的工具资料。
 
 ## 开始使用
 
-1. 在配置好支持工具调用的模型的 QwenPaw 2.3.1 中，通过插件管理上传 TimeSlip-2.1.3.zip 并启用。无需解压、另开服务或在插件里填密钥。也可以在插件市场找到 TimeSlip 后直接安装。旧实验启动器用户请使用独立的 QwenPaw 环境，两版的插件 ID 相同，无法直接迁移实验存档。
+1. 在配置好支持工具调用的模型的 QwenPaw 2.3.1 中，通过插件管理上传 TimeSlip-2.2.0.zip 并启用。无需解压、另开服务或在插件里填密钥。插件市场的旧版 2.1.3 尚无语言选项。旧实验启动器用户请使用独立的 QwenPaw 环境，两版的插件 ID 相同，无法直接迁移实验存档。
 2. 打开新聊天，点右上角「开启回档」。看到绿色「主线」后，在原来的输入框里说「记住预算 100，把方案写进 方案.txt」。新聊天默认手动开启，可以在「设置」中为当前浏览器改成「默认开启」。
 3. 接着说「预算改为 60，同时更新记忆和文件」。在这句话下点「从这句重说」，或在「回档」里找原话。打开「文件」核对预算恢复为 100，再把原话换成「预算增加到 150，保留先前约定」。
 4. 想保留两个结果时点「另试一次」。从那句话发送前继续聊，点「← 主线」回去。用「尝试」切换，点「采用」将当前尝试整体设为主线，原主线仍保留。回档后也可以撤销。

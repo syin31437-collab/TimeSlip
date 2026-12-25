@@ -21,7 +21,8 @@ from .history import Refused, require
 PROVIDER = "timeslip-relay"
 MODEL = "timeslip-host-tools"
 STOP = ModelChunk(
-    content=(ContentBlock(text="TimeSlip · 工具请求已结束。"),), is_last=True
+    content=(ContentBlock(text="TimeSlip · Tool request ended / 工具请求已结束。"),),
+    is_last=True,
 )
 
 
@@ -30,12 +31,12 @@ def install(context):
     context.register_provider(
         ProviderSpec(
             id=PROVIDER,
-            label="TimeSlip · 内部工具通道",
+            label="TimeSlip · Tool relay / 内部工具通道",
             generate=bridge.generate,
             models=(
                 ModelInfo(
                     id=MODEL,
-                    name="TimeSlip 工具通道（不用于对话）",
+                    name="TimeSlip · Tools only / 工具通道（不用于对话）",
                     is_free=True,
                     max_input_length=131072,
                 ),
@@ -83,7 +84,7 @@ class Bridge:
             return ModelChunk(
                 content=(
                     ContentBlock(
-                        text="请在对话中选择普通模型。此通道只用于 TimeSlip 的临时工具请求。"
+                        text="Choose a chat model. This channel is for TimeSlip tools only. 请在对话中选择普通模型。此通道只用于 TimeSlip 的临时工具请求。"
                     ),
                 ),
                 is_last=True,
@@ -296,7 +297,9 @@ class Run:
             return
         self.sources = sources
         self.active = "正在连接 QwenPaw 工具"
-        self.session = await c.create_session(name="TimeSlip · 临时工具")
+        self.session = await c.create_session(
+            name="TimeSlip · Temporary tools / 临时工具"
+        )
         key = (c.workspace_id, self.session.session_id)
         bridge.sessions[key] = self
         try:

@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/hermes"))
 from timeslip import Timeline
@@ -67,6 +68,31 @@ class HermesStore(unittest.TestCase):
         self.assertEqual(reopened.command("/slip read v"), "new")
         reopened.command("/slip back")
         self.assertEqual(reopened.command("/slip read v"), "early")
+
+    @patch("timeslip.i18n.host_language", return_value="zh-CN")
+    def test_language_survives_restart_and_fork_without_editing_data(self, host):
+        t = self.t
+        t.turn("采用", "dummy")
+        before = t.index.read_bytes()
+        self.assertIn("当前", t.command("/slip help"))
+        self.assertIn("English", t.command("/slip lang en"))
+        with self.assertRaises(ValueError):
+            t.command("/slip lang fr")
+        self.assertEqual(t.index.read_bytes(), before)
+        self.assertEqual(t.command("/slip read v"), "采用")
+        self.assertIn(
+            "List completed turns",
+            TestStore(self.tmp, "other", self.tmp).command("/slip help"),
+        )
+        t.command("/slip fork 1")
+        self.assertEqual(t.command("/slip list"), "No protected turns")
+        self.assertIn("跟随 Hermes", t.command("/slip lang auto"))
+        self.assertIn("受保护", t.command("/slip list"))
+        host.return_value = "de"
+        self.assertEqual(t.command("/slip list"), "No protected turns")
+        t.command("/slip back")
+        self.assertEqual(t.command("/slip read v"), "采用")
+        self.assertNotIn("language", t.command("/slip state"))
 
     def test_deny_misdirected_credential(self):
         for host in ("http://127.0.0.1:5000/v1", "https://other.invalid/v1"):

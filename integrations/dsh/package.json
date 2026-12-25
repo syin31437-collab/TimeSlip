@@ -1,6 +1,6 @@
 {
   "name": "dsh-timeslip",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Fork a DSH Web chat before a user turn, with branch-local notes and text files",
   "author": "Alex",
   "license": "Apache-2.0",
@@ -8,6 +8,9 @@
   "main": "./index.js",
   "files": [
     "index.js",
+    "client.js",
+    "i18n.js",
+    "locale/*.json",
     "journal.js",
     "cordis.patch.yml",
     "LICENSE"
@@ -26,6 +29,20 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale"
+      ]
     }
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json"
   }
 }

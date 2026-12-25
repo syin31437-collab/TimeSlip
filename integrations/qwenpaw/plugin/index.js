@@ -1,4 +1,4 @@
-// TimeSlip 2.1 · SDK header and composer. The protected transcript is rendered
+// TimeSlip 2.2 · SDK header and composer. The protected transcript is rendered
 // inline. Only a fixed receipt is ever handed to the normal host transcript.
 (() => {
   "use strict";
@@ -12,6 +12,79 @@
       listeners.add(fn);
       return () => listeners.delete(fn);
     };
+  // The QwenPaw SDK loads a single script. Keep labels and preferences
+  // separate from the chat state, including messages that look like labels.
+  const languageKey = "timeslip.market.language";
+  const choices = ["auto", "en", "zh"];
+  function storedLanguage(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+  let temporary = null;
+  function preferenceLanguage() {
+    const saved = temporary || storedLanguage(languageKey);
+    return choices.includes(saved) ? saved : "auto";
+  }
+  function resolveLanguage(mode) {
+    const host = storedLanguage("language") || navigator.language;
+    return mode === "auto" ? (/^zh([-_]|$)/i.test(host) ? "zh" : "en") : mode;
+  }
+  let mode = preferenceLanguage(),
+    lang = resolveLanguage(mode);
+  function refreshLanguage() {
+    const next = preferenceLanguage(),
+      resolved = resolveLanguage(next);
+    if (mode === next && lang === resolved) return;
+    mode = next;
+    lang = resolved;
+    set({});
+  }
+  function selectLanguage(next) {
+    if (!choices.includes(next)) return;
+    try {
+      localStorage.setItem(languageKey, next);
+      temporary = null;
+    } catch {
+      temporary = next;
+      set({ err: "浏览器无法保存语言偏好，本页仍可使用。" });
+    }
+    refreshLanguage();
+  }
+  function languagePicker() {
+    return h(
+      "label",
+      { className: "tm-row tm-between" },
+      h("strong", null, tr("语言")),
+      h(
+        "select",
+        {
+          className: "tm-btn tm-chip",
+          value: mode,
+          onChange: (e) => selectLanguage(e.target.value),
+          "aria-label": tr("语言"),
+        },
+        h("option", { value: "auto" }, tr("跟随 QwenPaw")),
+        h("option", { value: "en", lang: "en" }, "English"),
+        h("option", { value: "zh", lang: "zh-Hans" }, "简体中文"),
+      ),
+    );
+  }
+  function tr(label) {
+    return lang === "en" && Object.hasOwn(english, label)
+      ? english[label]
+      : label;
+  }
+  function branchLabel(name) {
+    if (!name) return tr("主线");
+    return name.replace(/^(主线|分支|回档前|原主线)(?= \d+$|$)/, tr);
+  }
+  function promptLabel(row) {
+    return row.kind === "import" ? row.q.replace(/^导入 /, tr("导入 ")) : row.q;
+  }
+
   const pref = "timeslip.market.auto.2";
   const auto = () => {
     try {
@@ -56,15 +129,33 @@
   }
   const same = (s) => s?.key === u.s?.key && s?.key === scope()?.key;
   const clock = (t) =>
-    new Date(t).toLocaleTimeString("zh-CN", {
+    new Date(t).toLocaleTimeString(lang, {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-      hour12: false,
+      hourCycle: "h23",
     });
   function moment(t) {
     const d = new Date(t),
       m = Math.floor((Date.now() - t) / 60000);
+    if (lang === "en") {
+      const day =
+        d.toDateString() === new Date().toDateString()
+          ? ""
+          : d.toLocaleDateString("en", { month: "short", day: "numeric" }) +
+            " ";
+      const [value, unit] =
+        m < 60
+          ? [m, "minute"]
+          : m < 1440
+            ? [Math.floor(m / 60), "hour"]
+            : [Math.floor(m / 1440), "day"];
+      const ago =
+        m <= 0
+          ? tr("刚刚")
+          : new Intl.RelativeTimeFormat("en").format(-value, unit);
+      return day + clock(t) + " · " + ago;
+    }
     return (
       (d.toDateString() === new Date().toDateString()
         ? ""
@@ -162,6 +253,7 @@
     set({});
   }
   async function monitor(force = false) {
+    refreshLanguage();
     const s = scope();
     if (u.access?.expires <= Date.now() && !u.pending) {
       if (first) first.access = null;
@@ -274,24 +366,24 @@
   function titleFor(tool) {
     return (
       {
-        get_current_time: "查看时间",
-        Skill: "读取技能",
-        memory_search: "查询记忆",
-        remember: "更新记忆",
-        read_file: "读文件",
-        write_file: "写文件",
-        edit_file: "编辑文件",
-        append_file: "追加内容",
-        glob_search: "查找文件",
-        grep_search: "搜索文本",
-        browser: "离线浏览器",
-        computer: "页面操作",
-        execute_shell_command: "离线 Shell",
-        host_browser: "宿主浏览器",
-        desktop_screenshot: "屏幕截图",
-        web_search: "联网搜索",
-        web_fetch: "读取公开网页",
-      }[tool] || tool.replace("__", " / ")
+        get_current_time: tr("查看时间"),
+        Skill: tr("读取技能"),
+        memory_search: tr("查询记忆"),
+        remember: tr("更新记忆"),
+        read_file: tr("读文件"),
+        write_file: tr("写文件"),
+        edit_file: tr("编辑文件"),
+        append_file: tr("追加内容"),
+        glob_search: tr("查找文件"),
+        grep_search: tr("搜索文本"),
+        browser: tr("离线浏览器"),
+        computer: tr("页面操作"),
+        execute_shell_command: tr("离线 Shell"),
+        host_browser: tr("宿主浏览器"),
+        desktop_screenshot: tr("屏幕截图"),
+        web_search: tr("联网搜索"),
+        web_fetch: tr("读取公开网页"),
+      }[tool] || tr(tool).replace("__", " / ")
     );
   }
   async function toolsInfo() {
@@ -347,13 +439,15 @@
       h(
         "div",
         { className: "tm-row tm-between" },
-        h("strong", null, "随当前尝试使用"),
-        h("small", null, "默认开启"),
+        h("strong", null, tr("随当前尝试使用")),
+        h("small", null, tr("默认开启")),
       ),
       h(
         "p",
         null,
-        "专属文件和记忆可回档。技能只读。离线浏览器只打开本次尝试里的网页，Shell 只在本机 Docker 容器内执行。",
+        tr(
+          "专属文件和记忆可回档。技能只读。离线浏览器只打开本次尝试里的网页，Shell 只在本机 Docker 容器内执行。",
+        ),
       ),
       x
         ? h(
@@ -362,27 +456,29 @@
             h(
               "div",
               null,
-              (x.browser ? "可检查网页" : "浏览器已停用") +
+              (x.browser ? tr("可检查网页") : tr("浏览器已停用")) +
                 " · " +
-                (x.shell ? "检测到 Docker" : "未检测到可用 Docker") +
+                (x.shell ? tr("检测到 Docker") : tr("未检测到可用 Docker")) +
                 " · " +
-                (x.publicWeb ? "可读取公开网页" : "未开放网页读取"),
+                (x.publicWeb ? tr("可读取公开网页") : tr("未开放网页读取")),
             ),
             h(
               "div",
               null,
               x.skills.length
-                ? "可读技能 · " + x.skills.join("、")
-                : "当前没有启用的文字技能",
+                ? tr("可读技能 · ") + x.skills.join(lang === "en" ? ", " : "、")
+                : tr("当前没有启用的文字技能"),
             ),
-            h("small", null, "实际执行还需本机 Chromium 和相应容器镜像。"),
+            h("small", null, tr("实际执行还需本机 Chromium 和相应容器镜像。")),
           )
-        : h("small", null, "发送第一句后可查看当前环境。"),
-      h("h3", null, "MCP 与联网搜索"),
+        : h("small", null, tr("发送第一句后可查看当前环境。")),
+      h("h3", null, tr("MCP 与联网搜索")),
       h(
         "p",
         null,
-        "沿用 QwenPaw 已启用的工具、白名单和审批。调用会把参数交给相应服务。联网请求、外部记录和操作不会随回档撤销。",
+        tr(
+          "沿用 QwenPaw 已启用的工具、白名单和审批。调用会把参数交给相应服务。联网请求、外部记录和操作不会随回档撤销。",
+        ),
       ),
       a
         ? h(
@@ -394,9 +490,9 @@
               h(
                 "strong",
                 { className: "tm-ink" },
-                a.scope === "page" ? "本页已授权" : "下一轮可用",
+                a.scope === "page" ? tr("本页已授权") : tr("下一轮可用"),
               ),
-              btn("关闭扩展", () => access(null), "tm-chip", blocked()),
+              btn(tr("关闭扩展"), () => access(null), "tm-chip", blocked()),
             ),
             a.connected?.length
               ? h(
@@ -405,7 +501,7 @@
                   h(
                     "summary",
                     null,
-                    "上轮可用的扩展工具 · " + a.connected.length,
+                    tr("上轮可用的扩展工具 · ") + a.connected.length,
                   ),
                   a.connected.map((t) => h("div", { key: t }, titleFor(t))),
                 )
@@ -413,16 +509,20 @@
                   "small",
                   null,
                   a.connected
-                    ? "上轮没有可用的扩展工具。请在 QwenPaw 检查 MCP 或联网搜索是否开启。"
-                    : "发送消息后，这里会列出当轮实际可用的扩展工具。",
+                    ? tr(
+                        "上轮没有可用的扩展工具。请在 QwenPaw 检查 MCP 或联网搜索是否开启。",
+                      )
+                    : tr("发送消息后，这里会列出当轮实际可用的扩展工具。"),
                 ),
             h(
               "p",
               null,
-              (a.device ? "包含宿主浏览器与屏幕截图。" : "未开放设备工具。") +
-                "最长至 " +
+              (a.device
+                ? tr("包含宿主浏览器与屏幕截图。")
+                : tr("未开放设备工具。")) +
+                tr("最长至 ") +
                 clock(a.expires) +
-                "，回档或切换尝试即失效。",
+                tr("，回档或切换尝试即失效。"),
             ),
           )
         : h(
@@ -437,24 +537,26 @@
                 disabled: blocked(),
                 onChange: (e) => set({ device: e.target.checked }),
               }),
-              "另允许宿主浏览器和屏幕截图",
+              tr("另允许宿主浏览器和屏幕截图"),
             ),
             view.device &&
               h(
                 "p",
                 { className: "tm-danger" },
-                "可能读取真实浏览器或桌面中的私人内容，并交给所选模型。",
+                tr("可能读取真实浏览器或桌面中的私人内容，并交给所选模型。"),
               ),
             h(
               "div",
               { className: "tm-row tm-options" },
-              btn("本页使用", () => access("page"), "tm-solid", blocked()),
-              btn("仅下一轮", () => access("once"), "tm-chip", blocked()),
+              btn(tr("本页使用"), () => access("page"), "tm-solid", blocked()),
+              btn(tr("仅下一轮"), () => access("once"), "tm-chip", blocked()),
             ),
             h(
               "small",
               null,
-              "本页最长 8 小时，仅下一轮最长 10 分钟。刷新、回档或切换尝试后需重新选择。",
+              tr(
+                "本页最长 8 小时，仅下一轮最长 10 分钟。刷新、回档或切换尝试后需重新选择。",
+              ),
             ),
           ),
     );
@@ -482,16 +584,16 @@
     return h(
       "div",
       { className: "tm-approve", role: "alert" },
-      h("b", null, "等待你确认 · " + a.title),
+      h("b", null, tr("等待你确认 · ") + a.title),
       h("div", { className: "tm-note" }, a.source),
       a.details && h("div", { className: "tm-note" }, a.details),
       a.args && h("pre", null, a.args),
-      h("p", null, "仅对当前请求生效。回档不能撤销已经执行的外部操作。"),
+      h("p", null, tr("仅对当前请求生效。回档不能撤销已经执行的外部操作。")),
       h(
         "div",
         { className: "tm-row" },
-        btn("拒绝", () => decide(a, false), "tm-chip", view.deciding),
-        btn("允许这一次", () => decide(a, true), "tm-solid", view.deciding),
+        btn(tr("拒绝"), () => decide(a, false), "tm-chip", view.deciding),
+        btn(tr("允许这一次"), () => decide(a, true), "tm-solid", view.deciding),
       ),
     );
   }
@@ -714,12 +816,14 @@
               type: "text",
               text:
                 "/timeslip " +
-                new Date(since).toLocaleString("zh-CN", {
+                lang +
+                " " +
+                new Date(since).toLocaleString(lang, {
                   month: "2-digit",
                   day: "2-digit",
                   hour: "2-digit",
                   minute: "2-digit",
-                  hour12: false,
+                  hourCycle: "h23",
                 }),
               status: "created",
             },
@@ -904,7 +1008,7 @@
       {
         className: "tm-log tm",
         style: palette,
-        "aria-label": "TimeSlip 当前对话",
+        "aria-label": tr("TimeSlip 当前对话"),
       },
       h(
         "div",
@@ -914,38 +1018,44 @@
           h(
             "div",
             { className: "tm-boundary" },
-            "从这里开始保护 · 之前的聊天仅保留文字",
+            tr("从这里开始保护 · 之前的聊天仅保留文字"),
           ),
         !v.rows.length &&
           !view.pending &&
           h(
             "div",
             { className: "tm-start" },
-            h("b", null, v.undo ? "已回到发送前" : "从这里开始，随时重说"),
+            h(
+              "b",
+              null,
+              v.undo ? tr("已回到发送前") : tr("从这里开始，随时重说"),
+            ),
             h(
               "p",
               null,
               v.undo
-                ? "修改下方原话，或点右上角撤销。"
-                : "像平常一样发送消息。对话、专属记忆和文本文件会一起保存。",
+                ? tr("修改下方原话，或点右上角撤销。")
+                : tr(
+                    "像平常一样发送消息。对话、专属记忆和文本文件会一起保存。",
+                  ),
             ),
           ),
         v.rows.map((r) =>
           h(
             "article",
             { key: r.id, id: "tm-" + r.id },
-            bubble("user", r.q),
+            bubble("user", promptLabel(r)),
             h(
               "div",
               { className: "tm-actions" },
               h("span", null, clock(r.time)),
               btn(
-                "↶ 从这句重说",
+                tr("↶ 从这句重说"),
                 () => act("slip", r.id),
                 "tm-back",
                 blocked(),
               ),
-              btn("另试一次", () => act("fork", r.id), "", blocked()),
+              btn(tr("另试一次"), () => act("fork", r.id), "", blocked()),
             ),
             r.actions?.length > 0 &&
               h(
@@ -954,10 +1064,11 @@
                 h(
                   "summary",
                   null,
-                  "使用工具 " +
-                    r.actions.length +
-                    " 次" +
-                    (r.actions.some((a) => !a.ok) ? " · 含未完成操作" : ""),
+                  (lang === "en"
+                    ? r.actions.length +
+                      (r.actions.length === 1 ? " tool call" : " tool calls")
+                    : "使用工具 " + r.actions.length + " 次") +
+                    (r.actions.some((a) => !a.ok) ? tr(" · 含未完成操作") : ""),
                 ),
                 ...r.actions.map((a, i) =>
                   h(
@@ -965,7 +1076,7 @@
                     { key: i },
                     (a.ok ? "✓ " : "× ") +
                       titleFor(a.name) +
-                      (a.external ? " · 外部" : ""),
+                      (a.external ? tr(" · 外部") : ""),
                   ),
                 ),
               ),
@@ -978,16 +1089,16 @@
                   v.files.includes(k)
                     ? btn("▤ " + k, () => file(k), "tm-chip", false, {
                         key: k,
-                        title: "打开当前版本",
+                        title: tr("打开当前版本"),
                       })
-                    : h("span", { key: k }, "已移除 · " + k),
+                    : h("span", { key: k }, tr("已移除 · ") + k),
                 ),
               ),
             r.a &&
               h(
                 "div",
                 { className: "tm-actions tm-left" },
-                btn("复制", () => copy(r.a)),
+                btn(tr("复制"), () => copy(r.a)),
                 h("span", null, r.model),
               ),
           ),
@@ -1001,12 +1112,13 @@
               "div",
               { className: "tm-row tm-pending" },
               h("b", null, titleFor(view.progress || "正在回复") + "…"),
-              btn("停止", () => stop(view.s, view.pending)),
+              btn(tr("停止"), () => stop(view.s, view.pending)),
             ),
             review(view),
           ),
-        view.err && h("div", { className: "tm-err", role: "alert" }, view.err),
-        view.notice && h("div", { className: "tm-note" }, view.notice),
+        view.err &&
+          h("div", { className: "tm-err", role: "alert" }, tr(view.err)),
+        view.notice && h("div", { className: "tm-note" }, tr(view.notice)),
       ),
     );
   }
@@ -1025,11 +1137,11 @@
       h(
         "div",
         { className: "tm-row tm-between" },
-        h("strong", null, "想从哪一句重说？"),
-        h("small", null, "点原话定位"),
+        h("strong", null, tr("想从哪一句重说？")),
+        h("small", null, tr("点原话定位")),
       ),
       !v.rows.length &&
-        h("p", null, "发出第一句话后，回档点会自动出现在这里。"),
+        h("p", null, tr("发出第一句话后，回档点会自动出现在这里。")),
       v.rows
         .slice()
         .reverse()
@@ -1041,24 +1153,29 @@
               h(
                 R.Fragment,
                 null,
-                h("div", { className: "tm-ell" }, r.q),
+                h("div", { className: "tm-ell" }, promptLabel(r)),
                 h("small", null, moment(r.time)),
               ),
               () => jump(r),
               "tm-grow",
             ),
-            btn("↶ 回档", () => act("slip", r.id), "tm-ink", blocked()),
+            btn(tr("↶ 回档"), () => act("slip", r.id), "tm-ink", blocked()),
           ),
         ),
       v.rows.length > 0 &&
-        h("p", null, "回到这句发送之前，旧结果保留在「尝试」。"),
+        h("p", null, tr("回到这句发送之前，旧结果保留在「尝试」。")),
     );
   }
   function attempts(v) {
     return h(
       R.Fragment,
       null,
-      btn("＋ 从现在另试一次", () => act("fork", "tip"), "tm-chip", blocked()),
+      btn(
+        tr("＋ 从现在另试一次"),
+        () => act("fork", "tip"),
+        "tm-chip",
+        blocked(),
+      ),
       v.branches.map((b) =>
         h(
           "div",
@@ -1067,8 +1184,16 @@
             h(
               R.Fragment,
               null,
-              h("b", null, b.name + (b.id === v.current ? " · 当前" : "")),
-              h("div", { className: "tm-ell" }, b.summary || "尚未发送"),
+              h(
+                "b",
+                null,
+                branchLabel(b.name) + (b.id === v.current ? tr(" · 当前") : ""),
+              ),
+              h(
+                "div",
+                { className: "tm-ell" },
+                promptLabel({ kind: b.kind, q: b.summary }) || tr("尚未发送"),
+              ),
               h("small", null, moment(b.time)),
             ),
             () => act("switch", b.id),
@@ -1078,7 +1203,7 @@
           b.id === v.current
             ? b.id !== "main" &&
                 btn(
-                  "采用",
+                  tr("采用"),
                   () =>
                     ask(
                       "将这次尝试作为主线，原主线仍可从尝试列表找回。",
@@ -1090,10 +1215,10 @@
             : h(
                 "div",
                 null,
-                btn("打开", () => act("switch", b.id), "tm-ink", blocked()),
+                btn(tr("打开"), () => act("switch", b.id), "tm-ink", blocked()),
                 b.id !== "main" &&
                   btn(
-                    "删除",
+                    tr("删除"),
                     () =>
                       ask(
                         "删除这条尝试及其独有内容？此操作无法撤销。",
@@ -1115,11 +1240,11 @@
       h(
         "div",
         { className: "tm-row tm-between" },
-        h("b", null, "当前文件 · " + v.files.length),
+        h("b", null, tr("当前文件 · ") + v.files.length),
         h(
           "label",
           { className: "tm-btn tm-chip" },
-          u.s?.chatId ? "导入文本" : "发送首句后可导入",
+          u.s?.chatId ? tr("导入文本") : tr("发送首句后可导入"),
           h("input", {
             type: "file",
             disabled: !u.s?.chatId,
@@ -1131,8 +1256,12 @@
       ...v.files.map((k) =>
         btn("▤ " + k, () => file(k), "tm-item", false, { key: k }),
       ),
-      h("p", null, "打开文件即可下载。导入同名文件会在当前尝试中创建新版本。"),
-      h("b", null, "专属记忆 · " + Object.keys(v.memory).length),
+      h(
+        "p",
+        null,
+        tr("打开文件即可下载。导入同名文件会在当前尝试中创建新版本。"),
+      ),
+      h("b", null, tr("专属记忆 · ") + Object.keys(v.memory).length),
       ...Object.entries(v.memory).map(([k, t]) =>
         h(
           "div",
@@ -1141,7 +1270,7 @@
           h("span", null, t),
         ),
       ),
-      h("p", null, "只在当前尝试中使用，不会自动写入共享工作区。"),
+      h("p", null, tr("只在当前尝试中使用，不会自动写入共享工作区。")),
     );
   }
   function panel(view, colors) {
@@ -1175,27 +1304,28 @@
             h(
               "span",
               { className: "tm-thin" },
-              "   /   " + (f ? f.name : v.on ? active(v) : "回档"),
+              "   /   " + (f ? f.name : v.on ? active(v) : tr("回档")),
             ),
           ),
-          btn("×", close, "tm-x", false, { "aria-label": "关闭" }),
+          btn("×", close, "tm-x", false, { "aria-label": tr("关闭") }),
         ),
-        view.err && h("div", { className: "tm-err", role: "alert" }, view.err),
+        view.err &&
+          h("div", { className: "tm-err", role: "alert" }, tr(view.err)),
         view.offline &&
           h(
             "div",
             { className: "tm-err" },
-            view.offline,
-            btn("重试", () => monitor(true)),
+            tr(view.offline),
+            btn(tr("重试"), () => monitor(true)),
           ),
         asker
           ? h(
               "div",
               null,
-              h("p", null, asker.text),
-              btn("取消", () => set({ confirm: null })),
+              h("p", null, tr(asker.text)),
+              btn(tr("取消"), () => set({ confirm: null })),
               btn(
-                "确认",
+                tr("确认"),
                 () => act(asker.op, asker.target, { confirm: u.s.chatId }),
                 "tm-solid",
                 blocked(),
@@ -1207,7 +1337,7 @@
                 null,
                 /\.html?$/i.test(f.name) &&
                   btn(
-                    view.previewing ? "正在生成…" : "离线预览",
+                    view.previewing ? tr("正在生成…") : tr("离线预览"),
                     () => preview(f),
                     "tm-chip",
                     view.previewing,
@@ -1216,11 +1346,11 @@
                   h("img", {
                     className: "tm-preview",
                     src: "data:image/jpeg;base64," + f.jpeg,
-                    alt: "当前版本的网页快照",
+                    alt: tr("当前版本的网页快照"),
                   }),
                 h("pre", null, f.content),
-                btn("返回", () => set({ file: null })),
-                btn("下载文件", () => save(f.name, f.content), "tm-solid"),
+                btn(tr("返回"), () => set({ file: null })),
+                btn(tr("下载文件"), () => save(f.name, f.content), "tm-solid"),
               )
             : h(
                 R.Fragment,
@@ -1231,7 +1361,7 @@
                     { className: "tm-tabs" },
                     tabs.map((t) =>
                       btn(
-                        t,
+                        tr(t),
                         () => {
                           set({ tab: t });
                           if (t === "工具") toolsInfo();
@@ -1260,17 +1390,23 @@
                           h(
                             "h3",
                             null,
-                            v.rev ? "继续上次的探索" : "想换个说法，随时回来",
+                            v.rev
+                              ? tr("继续上次的探索")
+                              : tr("想换个说法，随时回来"),
                           ),
                           h(
                             "p",
                             null,
                             v.rev
-                              ? "恢复上次的专属对话，暂停期间的新消息不会加入。"
-                              : "开启后照常聊天。回档会一起恢复对话、专属记忆和文本文件。旧尝试随时能找回来。",
+                              ? tr(
+                                  "恢复上次的专属对话，暂停期间的新消息不会加入。",
+                                )
+                              : tr(
+                                  "开启后照常聊天。回档会一起恢复对话、专属记忆和文本文件。旧尝试随时能找回来。",
+                                ),
                           ),
                           btn(
-                            v.rev ? "继续保护" : "开启回档",
+                            v.rev ? tr("继续保护") : tr("开启回档"),
                             () => act("enable"),
                             "tm-solid",
                             blocked(),
@@ -1279,22 +1415,27 @@
                       h(
                         "p",
                         null,
-                        "沿用下方模型，使用专属记忆和隔离文件。已启用的技能、离线浏览器和容器可按环境使用。MCP 等外部工具可在「工具」中按页授权。" +
+                        tr(
+                          "沿用下方模型，使用专属记忆和隔离文件。已启用的技能、离线浏览器和容器可按环境使用。MCP 等外部工具可在「工具」中按页授权。",
+                        ) +
                           (!v.rev && view.s?.chatId
-                            ? "首次开启会带入最近最多 100 条普通消息的文字。"
+                            ? tr(
+                                "首次开启会带入最近最多 100 条普通消息的文字。",
+                              )
                             : ""),
                       ),
+                      languagePicker(),
                       h(
                         "div",
                         { className: "tm-row tm-between" },
-                        h("strong", null, "新聊天"),
+                        h("strong", null, tr("新聊天")),
                         btn(
-                          "手动开启",
+                          tr("手动开启"),
                           () => preference(false),
                           !view.auto ? "tm-chip" : "",
                         ),
                         btn(
-                          "默认开启",
+                          tr("默认开启"),
                           () => preference(true),
                           view.auto ? "tm-chip" : "",
                         ),
@@ -1302,12 +1443,14 @@
                       h(
                         "p",
                         null,
-                        "偏好保存在当前浏览器。未主动删除的存档会跨重启保留。",
+                        tr(
+                          "偏好保存在当前浏览器。未主动删除的存档会跨重启保留。",
+                        ),
                       ),
                       v.on &&
                         v.rev &&
                         btn(
-                          "导出当前对话",
+                          tr("导出当前对话"),
                           () =>
                             save(
                               "TimeSlip.txt",
@@ -1318,10 +1461,11 @@
                                   (r) =>
                                     moment(r.time) +
                                     "\n" +
-                                    r.q +
+                                    promptLabel(r) +
                                     (r.a ? "\n\nQwenPaw\n" + r.a : ""),
                                 ),
-                                "专属记忆\n" +
+                                tr("专属记忆") +
+                                  "\n" +
                                   JSON.stringify(v.memory, null, 2),
                               ].join("\n\n"),
                             ),
@@ -1329,14 +1473,14 @@
                         ),
                       v.on &&
                         btn(
-                          view.s?.chatId ? "暂停保护" : "仅本次关闭",
+                          view.s?.chatId ? tr("暂停保护") : tr("仅本次关闭"),
                           () => act("pause"),
                           "",
                           blocked(),
                         ),
                       v.rev &&
                         btn(
-                          "清除此聊天的存档",
+                          tr("清除此聊天的存档"),
                           () =>
                             ask(
                               "全部尝试、专属记忆与文件将被清除，无法撤销。请先下载需要的文件。",
@@ -1351,7 +1495,7 @@
     );
   }
   const active = (v) =>
-    v.branches.find((b) => b.id === v.current)?.name || "主线";
+    branchLabel(v.branches.find((b) => b.id === v.current)?.name);
   const css = `
 .tm{font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);white-space:normal;overflow-wrap:anywhere;letter-spacing:.01em}
 .tm .tm-btn{border:0;cursor:pointer;background:transparent;padding:6px 9px;border-radius:9px;text-align:left;color:inherit;font:inherit;line-height:1.4;white-space:nowrap}
@@ -1462,10 +1606,10 @@
       name = active(v),
       time = v.rows.at(-1)?.time;
     const title = view.offline
-      ? "未连接"
+      ? tr("未连接")
       : v.on
         ? "↶ " + name + (time ? " · " + clock(time).slice(0, 5) : "")
-        : "↶ 开启回档";
+        : tr("↶ 开启回档");
     return h(
       R.Fragment,
       null,
@@ -1473,24 +1617,24 @@
       h(
         "div",
         { className: "tm tm-head", style: colors },
-        v.undo && btn("撤销回档", () => act("undo"), "tm-extra", blocked()),
+        v.undo && btn(tr("撤销回档"), () => act("undo"), "tm-extra", blocked()),
         v.on &&
           v.current !== "main" &&
-          btn("← 主线", () => act("switch", "main"), "tm-extra", blocked()),
+          btn(tr("← 主线"), () => act("switch", "main"), "tm-extra", blocked()),
         v.on &&
           v.current !== "main" &&
           btn(
-            "采用",
+            tr("采用"),
             () => ask("采用后，原主线保留在尝试里。", "adopt"),
             "tm-extra tm-ink",
             blocked(),
           ),
         btn(
-          title + (view.access ? " · 扩展" : "") + " ⌄",
+          title + (view.access ? tr(" · 扩展") : "") + " ⌄",
           () => open(),
           "tm-trigger" + (v.on ? " on" : ""),
           false,
-          { title: "TimeSlip · 回档与尝试", "aria-label": "TimeSlip" },
+          { title: tr("TimeSlip · 回档与尝试"), "aria-label": "TimeSlip" },
         ),
         view.open && panel(view, colors),
       ),
@@ -1500,5 +1644,275 @@
         portal(log(view, colors), view.wrap),
     );
   }
+  const english = {
+    语言: "Language",
+    "跟随 QwenPaw": "Follow QwenPaw",
+    "浏览器无法保存语言偏好，本页仍可使用。":
+      "Your browser couldn't save this language. It applies to this page only.",
+    回档: "Rewind",
+    尝试: "Attempts",
+    文件: "Files",
+    工具: "Tools",
+    设置: "Settings",
+    主线: "Main",
+    分支: "Attempt",
+    回档前: "Before rewind",
+    原主线: "Previous main",
+    "导入 ": "Imported ",
+    刚刚: "Just now",
+    "无法确认当前工具权限，请检查 QwenPaw 安全设置。":
+      "Couldn't verify tool permissions. Check your QwenPaw security settings.",
+    "无法确认当前工具权限。": "Couldn't verify tool permissions.",
+    "TimeSlip 暂时不可用，刷新页面后重试。":
+      "TimeSlip is unavailable. Refresh the page and try again.",
+    "浏览器拒绝保存偏好，请单独开启本次聊天。":
+      "Your browser couldn't save this preference. Turn on TimeSlip for this chat.",
+    "输入框还有草稿，请先复制或清空。":
+      "Copy or clear the draft in the composer first.",
+    "原草稿已保留。": "Your draft is still in the composer.",
+    查看时间: "Check time",
+    读取技能: "Read skill",
+    查询记忆: "Search memory",
+    更新记忆: "Update memory",
+    读文件: "Read file",
+    写文件: "Write file",
+    编辑文件: "Edit file",
+    追加内容: "Append text",
+    查找文件: "Find files",
+    搜索文本: "Search text",
+    离线浏览器: "Offline browser",
+    页面操作: "Page interaction",
+    "离线 Shell": "Offline shell",
+    宿主浏览器: "Host browser",
+    屏幕截图: "Screenshot",
+    联网搜索: "Web search",
+    读取公开网页: "Fetch public page",
+    随当前尝试使用: "Tools for this attempt",
+    默认开启: "On by default",
+    "专属文件和记忆可回档。技能只读。离线浏览器只打开本次尝试里的网页，Shell 只在本机 Docker 容器内执行。":
+      "Rewind restores this attempt's files and memory. Skills are read-only. The offline browser opens only pages from this attempt. Shell commands run in a local Docker container.",
+    可检查网页: "Page inspection available",
+    浏览器已停用: "Browser disabled",
+    "检测到 Docker": "Docker detected",
+    "未检测到可用 Docker": "Docker unavailable",
+    可读取公开网页: "Public web access enabled",
+    未开放网页读取: "Web access disabled",
+    "可读技能 · ": "Readable skills · ",
+    当前没有启用的文字技能: "No text skills enabled",
+    "实际执行还需本机 Chromium 和相应容器镜像。":
+      "These tools require local Chromium and the appropriate container images.",
+    "发送第一句后可查看当前环境。":
+      "Send a message to check which tools are available.",
+    "MCP 与联网搜索": "MCP and web search",
+    "沿用 QwenPaw 已启用的工具、白名单和审批。调用会把参数交给相应服务。联网请求、外部记录和操作不会随回档撤销。":
+      "QwenPaw's enabled tools, allowlist and approvals still apply. Tools send their arguments to external services. Rewinding cannot undo network requests, external records or actions.",
+    本页已授权: "Allowed on this page",
+    下一轮可用: "Allowed for the next turn",
+    关闭扩展: "Turn off access",
+    "上轮可用的扩展工具 · ": "External tools last turn · ",
+    "上轮没有可用的扩展工具。请在 QwenPaw 检查 MCP 或联网搜索是否开启。":
+      "No external tools were available last turn. Check whether MCP or web search is enabled in QwenPaw.",
+    "发送消息后，这里会列出当轮实际可用的扩展工具。":
+      "After you send a message, the external tools available that turn will appear here.",
+    "包含宿主浏览器与屏幕截图。": "Includes the host browser and screenshots. ",
+    "未开放设备工具。": "Device tools are off. ",
+    "最长至 ": "Access ends at ",
+    "，回档或切换尝试即失效。":
+      " or when you rewind or switch attempts, whichever comes first.",
+    另允许宿主浏览器和屏幕截图: "Also allow the host browser and screenshots",
+    "可能读取真实浏览器或桌面中的私人内容，并交给所选模型。":
+      "This may share private content from your browser or desktop with the selected model.",
+    本页使用: "Allow on this page",
+    仅下一轮: "Next turn only",
+    "本页最长 8 小时，仅下一轮最长 10 分钟。刷新、回档或切换尝试后需重新选择。":
+      "Page access lasts up to 8 hours. Next-turn access lasts up to 10 minutes. Refreshing, rewinding or switching attempts ends access.",
+    "等待你确认 · ": "Approval needed · ",
+    "仅对当前请求生效。回档不能撤销已经执行的外部操作。":
+      "This decision applies to this request only. Rewinding cannot undo external actions.",
+    拒绝: "Deny",
+    允许这一次: "Allow once",
+    "无法核对临时工具会话。": "Couldn't verify the temporary tool session.",
+    "临时会话清理失败。": "Couldn't clear the temporary session.",
+    "无法确认临时工具会话。": "Couldn't confirm the temporary tool session.",
+    "未连接内部工具通道。": "The internal tool connection is unavailable.",
+    "与工具的连接中断，请核对操作。":
+      "Tool connection interrupted. Check which actions completed.",
+    "聊天已切换，请返回后重新发送。":
+      "This chat changed. Go back and resend your message.",
+    "请在输入框下方选择已配置的 QwenPaw 对话模型。":
+      "Select a configured QwenPaw chat model below the composer.",
+    "请在输入框下选择普通对话模型。":
+      "Select a regular chat model below the composer.",
+    "请重新授权扩展工具。": "Grant access to external tools again.",
+    "已停止。": "Stopped.",
+    "已停止，请核对最近回复和外部操作。":
+      "Stopped. Check the last reply and any external actions.",
+    "正在核对会话，请稍等再发送。":
+      "Checking the session. Wait a moment before sending.",
+    "本轮未发送，请等待当前操作完成，或刷新核对会话。":
+      "Message not sent. Wait for the current action to finish or refresh to check the session.",
+    "请从回档面板的「文件」导入文本。原生附件未发送。":
+      "Import text under Files in the TimeSlip panel. Attachments were not sent.",
+    已复制: "Copied",
+    "请选中文字复制。": "Select the text and copy it.",
+    "请使用 1 MiB 以内的 UTF-8 文本文件。":
+      "Choose a UTF-8 text file up to 1 MiB.",
+    "导入失败，请选择 1 MiB 内的 UTF-8 文本。":
+      "Import failed. Choose a UTF-8 text file up to 1 MiB.",
+    "TimeSlip 当前对话": "Current TimeSlip chat",
+    "从这里开始保护 · 之前的聊天仅保留文字":
+      "Protection starts here · Only text from earlier messages is included",
+    已回到发送前: "Back to before you sent it",
+    "从这里开始，随时重说": "You can rewind from here",
+    "修改下方原话，或点右上角撤销。":
+      "Edit your original message below or undo the rewind at the top right.",
+    "像平常一样发送消息。对话、专属记忆和文本文件会一起保存。":
+      "Chat as usual. TimeSlip saves the conversation, private memory and text files together.",
+    "↶ 从这句重说": "↶ Edit and retry",
+    另试一次: "Try another way",
+    " · 含未完成操作": " · Some actions didn't finish",
+    " · 外部": " · External",
+    打开当前版本: "Open current version",
+    "已移除 · ": "Removed · ",
+    复制: "Copy",
+    正在回复: "Replying",
+    停止: "Stop",
+    "想从哪一句重说？": "Which message would you change?",
+    点原话定位: "Click to jump",
+    "发出第一句话后，回档点会自动出现在这里。":
+      "Send your first message to see rewind points here.",
+    "↶ 回档": "↶ Rewind",
+    "回到这句发送之前，旧结果保留在「尝试」。":
+      "Go back to just before you sent the message. The previous result stays in Attempts.",
+    "＋ 从现在另试一次": "＋ Start another attempt here",
+    " · 当前": " · Current",
+    尚未发送: "No messages yet",
+    采用: "Make main",
+    "将这次尝试作为主线，原主线仍可从尝试列表找回。":
+      "Make this your main attempt? You can still open the previous one in Attempts.",
+    打开: "Open",
+    删除: "Delete",
+    "删除这条尝试及其独有内容？此操作无法撤销。":
+      "Delete this attempt and its unique content? This cannot be undone.",
+    "当前文件 · ": "Current files · ",
+    导入文本: "Import text",
+    发送首句后可导入: "Send a message to import",
+    "打开文件即可下载。导入同名文件会在当前尝试中创建新版本。":
+      "Open a file to download it. Importing the same name creates a new version in this attempt.",
+    "专属记忆 · ": "Private memory · ",
+    "只在当前尝试中使用，不会自动写入共享工作区。":
+      "Only used in this attempt. Nothing is automatically saved to the shared workspace.",
+    关闭: "Close",
+    重试: "Retry",
+    取消: "Cancel",
+    确认: "Confirm",
+    "正在生成…": "Generating…",
+    离线预览: "Offline preview",
+    当前版本的网页快照: "Snapshot of the current page",
+    返回: "Back",
+    下载文件: "Download file",
+    继续上次的探索: "Resume your last attempt",
+    "想换个说法，随时回来": "Come back and try a different prompt",
+    "恢复上次的专属对话，暂停期间的新消息不会加入。":
+      "Resume your protected chat. Messages sent while paused won't be included.",
+    "开启后照常聊天。回档会一起恢复对话、专属记忆和文本文件。旧尝试随时能找回来。":
+      "Chat as usual. Rewind restores the conversation, private memory and text files together. You can reopen earlier attempts anytime.",
+    继续保护: "Resume protection",
+    开启回档: "Enable rewind",
+    "沿用下方模型，使用专属记忆和隔离文件。已启用的技能、离线浏览器和容器可按环境使用。MCP 等外部工具可在「工具」中按页授权。":
+      "Uses your selected model with private memory and isolated files. Skills, offline browsing and containers depend on your setup. Allow MCP and other external tools for this page under Tools. ",
+    "首次开启会带入最近最多 100 条普通消息的文字。":
+      "When first enabled, TimeSlip includes text from up to 100 recent chat messages.",
+    新聊天: "New chats",
+    手动开启: "Enable manually",
+    "偏好保存在当前浏览器。未主动删除的存档会跨重启保留。":
+      "Preferences are saved in this browser. Saved attempts survive restarts until you delete them.",
+    导出当前对话: "Export chat",
+    专属记忆: "Private memory",
+    暂停保护: "Pause protection",
+    仅本次关闭: "Off for this chat",
+    清除此聊天的存档: "Delete this chat's archive",
+    "全部尝试、专属记忆与文件将被清除，无法撤销。请先下载需要的文件。":
+      "Permanently delete all attempts, private memory and files? Download anything you need first. This cannot be undone.",
+    未连接: "Disconnected",
+    "↶ 开启回档": "↶ Enable rewind",
+    撤销回档: "Undo rewind",
+    "← 主线": "← Main",
+    "采用后，原主线保留在尝试里。":
+      "Make this your main attempt? The previous main stays in Attempts.",
+    " · 扩展": " · External tools",
+    "TimeSlip · 回档与尝试": "TimeSlip · Rewind and attempts",
+    "存档链异常，已停止。":
+      "Stopped because the saved history is inconsistent.",
+    "请使用普通的相对文件名。": "Use a simple relative file name.",
+    "请使用 1 MiB 以内的文本文件。": "Use a text file up to 1 MiB.",
+    "文件与目录重名。": "A file and a folder have the same name.",
+    "当前尝试最多保留 128 个文件，共 4 MiB。":
+      "Each attempt can hold up to 128 files and 4 MiB in total.",
+    "这句话不在当前尝试中，请刷新。":
+      "That message isn't in this attempt. Refresh the page.",
+    "已继续对话，可以从尝试列表找回旧版。":
+      "The chat has continued. Open the previous version in Attempts.",
+    "这次尝试已不存在。": "That attempt no longer exists.",
+    "已是主线。": "This is already the main attempt.",
+    "不能删除主线或当前尝试。": "You can't delete the main or current attempt.",
+    "不支持的操作。": "Unsupported action.",
+    "存档已满。请先下载结果并清理不再需要的尝试。":
+      "Storage is full. Download your results and remove unused attempts.",
+    "请从原生聊天打开 TimeSlip。": "Open TimeSlip from a QwenPaw chat.",
+    "请求无效。": "Invalid request.",
+    "暂时无法完成。请检查模型、会话及存储，刷新核对后再试。":
+      "Check your model, session and storage. Refresh and try again.",
+    "聊天工作区已改变，请刷新后再试。":
+      "The workspace changed. Refresh and try again.",
+    "会话已改变。": "The session changed.",
+    "当前回复已结束。": "The reply has ended.",
+    "这条聊天正在处理请求。": "This chat is processing a request.",
+    "存档版本不兼容。": "Incompatible archive version.",
+    "另一窗口已更新，刷新后再试。":
+      "Another window updated this chat. Refresh and try again.",
+    "请先开启回档。": "Enable rewind first.",
+    "请确认清除。": "Confirm deletion first.",
+    "当前会话未开启保护。": "Protection is off for this chat.",
+    "请输入 64000 字符以内的文字。": "Enter up to 64,000 characters.",
+    "这句话已经发送。": "This message was already sent.",
+    "此环境未开放离线网页预览。":
+      "Offline preview isn't available in this environment.",
+    "文件不存在。": "File not found.",
+    "请选择授权范围。": "Choose how long to allow access.",
+    "工具授权已失效，请刷新后重新选择。":
+      "Tool access expired. Refresh and choose again.",
+    "工具配置无效。": "Invalid tool settings.",
+    "请在输入框下选择正常的对话模型。":
+      "Select a regular chat model below the composer.",
+    "回复未完成，请重试。": "The reply was incomplete. Try again.",
+    "模型未返回正文，文件和记忆保持不变。":
+      "The model returned no text. Files and memory are unchanged.",
+    "工具次数已达上限，未写入。":
+      "Tool call limit reached. Changes were not saved.",
+    "本次尝试没有开放该工具。": "That tool isn't available in this attempt.",
+    "工具参数无效，未写入。": "Invalid tool arguments. Changes were not saved.",
+    "临时会话已改变。": "The temporary session changed.",
+    "临时会话尚未清理。": "The temporary session hasn't been cleared yet.",
+    正在清理临时工具记录: "Clearing temporary tool records",
+    "当前工具会话已失效。": "The tool session expired.",
+    "审批已过期或与本轮不符。":
+      "This approval expired or belongs to a different turn.",
+    "审批未生效。": "Approval didn't take effect.",
+    "审批不可用。": "Approval unavailable.",
+    "正在连接 QwenPaw 工具": "Connecting to QwenPaw tools",
+    "工具授权已过期或已停止。": "Tool access expired or was stopped.",
+    "宿主工具未就绪。请刷新聊天或关闭扩展工具重试。":
+      "Host tools aren't ready. Refresh the chat or disable external tools and try again.",
+    "宿主未确认清除临时工具记录，可能留有工具返回内容。请先核实外部操作。":
+      "The host didn't confirm cleanup. Tool results may remain. Check external actions first.",
+    "临时工具会话未能清理，请检查宿主状态。":
+      "Couldn't clear the temporary tool session. Check QwenPaw.",
+    "宿主工具连接已停止。": "Disconnected from host tools.",
+    "未收到工具结果，外部操作可能已执行，请先核实。":
+      "No tool result received. An external action may have run. Check before retrying.",
+    "本轮工具次数达到上限，未写入。":
+      "Tool call limit reached for this turn. Changes were not saved.",
+  };
   Q.chat.rightHeader.add(id, h(Header), { id: "timeslip.header", order: 10 });
 })();

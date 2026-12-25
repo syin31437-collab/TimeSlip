@@ -4,7 +4,13 @@ This plugin registers **`hermes timeslip`**. Start an isolated conversation, for
 
 Tested with the macOS source installation of Hermes Agent 0.17.0 and DeepSeek Flash. This version uses the native CLI plugin API and depends on the memory review and SessionDB interfaces in that version. Other builds, Windows, Desktop, Gateway and Hermes' own `/rewind` are unverified.
 
-## Install
+## Language in the 0.3.0 development build
+
+TimeSlip uses the Hermes interface language (`HERMES_LANGUAGE`, then `display.language`) and falls back to English. Run `/slip lang` to check, `/slip lang zh` or `/slip lang en` to override and `/slip lang auto` to follow Hermes again. You can also start with `hermes timeslip --lang en`. The choice applies across chats in this Hermes profile. It stays out of the worker and saved turns. File contents, model replies, branch identifiers and structured output keep their original values.
+
+默认跟随 Hermes 界面语言，可用 `/slip lang zh` 切到简体中文，`/slip lang en` 切到英文，`/slip lang auto` 恢复跟随。设置跨对话保留。
+
+## Install the published version
 
 Download [hermes-timeslip-0.2.0.zip](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/hermes-timeslip-0.2.0.zip) and run the following from the download directory. Select the same Hermes profile for installation and use. The snippet leaves an existing plugin directory untouched.
 

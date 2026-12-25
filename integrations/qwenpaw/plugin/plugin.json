@@ -1,8 +1,8 @@
 {
   "id": "timeslip",
   "name": "TimeSlip",
-  "description": "在原生聊天里回到某句话之前。对话、记忆、项目文本一起恢复，支持技能、隔离执行和按需授权的 MCP。",
-  "version": "2.1.3",
+  "description": "Rewind a chat together with its private memory and text files. 在原生聊天里一起回档对话、专属记忆和文本文件。",
+  "version": "2.2.0",
   "type": "frontend",
   "qwenpaw_version": {
     "min": "2.3.1",

@@ -113,6 +113,7 @@ def view(s, busy=False):
                 "id": bid,
                 "name": b["name"],
                 "time": b["time"],
+                "kind": last.get("kind", "chat"),
                 "summary": last.get("q", "")[:60],
             }
         )

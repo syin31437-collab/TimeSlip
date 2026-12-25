@@ -10,12 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "plugin"
 DELIVERY = ROOT.parents[1] / "dist"
-NAME = "TimeSlip-2.1.3.zip"
+NAME = "TimeSlip-2.2.0.zip"
 
 
 def build():
     meta = json.loads((SRC / "plugin.json").read_text())
-    assert meta["version"] == "2.1.3"
+    assert meta["version"] == "2.2.0"
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w") as z:
         for name in (

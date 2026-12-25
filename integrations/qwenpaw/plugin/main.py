@@ -26,11 +26,17 @@ from .permissions import Grants
 from .toolbox import inventory
 
 RECEIPT = "本轮由 TimeSlip 保护。请在原聊天中开启 TimeSlip 查看。"
+EN_RECEIPT = (
+    "Protected by TimeSlip. Open TimeSlip in the original chat to view this turn."
+)
 
 
 async def receipt(c, arg):
+    # Only a language code and timestamp reach the normal chat. Older clients
+    # sent a timestamp alone and expect the original Chinese receipt.
+    text = EN_RECEIPT if arg.strip().startswith("en ") else RECEIPT
     return CommandResult(
-        action="reply", message=Message("assistant", (ContentBlock(text=RECEIPT),))
+        action="reply", message=Message("assistant", (ContentBlock(text=text),))
     )
 
 
@@ -48,7 +54,7 @@ class Plugin:
                 "timeslip",
                 receipt,
                 control=True,
-                help_text="TimeSlip 受保护消息的本地回执",
+                help_text="TimeSlip · Local receipt / 本地回执",
             )
         )
 
@@ -83,7 +89,7 @@ class Plugin:
         op = d.get("op")
         cid = r.headers.get("x-chat-id", "")
         if op == "ready" and not cid:
-            return {"version": "2.1.3"}
+            return {"version": "2.2.0"}
         require(
             re.fullmatch("[a-zA-Z0-9_-]{1,160}", cid) and cid == d.get("chatId"),
             "会话已改变。",
@@ -139,7 +145,10 @@ class Plugin:
                     s["base"] = [
                         {"role": m.role, "content": m.content}
                         for m in existing
-                        if m.content.strip() != RECEIPT
+                        if not (
+                            m.role == "assistant"
+                            and m.content.strip() in (RECEIPT, EN_RECEIPT)
+                        )
                         and not m.content.startswith("/timeslip")
                     ]
                 s["on"] = True

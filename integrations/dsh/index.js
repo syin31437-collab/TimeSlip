@@ -1,15 +1,8 @@
+import { language, help } from './i18n.js'
 import { TOOL, operations, replay, runTool, receipt, cutBefore } from './journal.js'
 
 export const name = 'timeslip'
-export const inject = ['commands', 'agents', 'tools', 'sessionController']
-const help = [
-  '/slip on  开启保护 · Start in a new chat. Only the TimeSlip tool is available.',
-  '/slip list  回档点 · List protected user turns',
-  '/slip fork 2  从第 2 轮之前另试 · Open the named copy in the sidebar',
-  '/slip state  查看文件与记忆 · Files and memory',
-  '/slip read plan.txt  读取文本 · Show one file',
-  '/slip off  停止保护 · Restore host tools. External state can reappear.',
-].join('\n')
+export const inject = ['commands', 'agents', 'tools', 'sessionController', 'profileContext']
 const ok = (text) => ({ kind: 'success', text })
 const error = (text) => ({ kind: 'error', text })
 const history = async (agent) => replay(await agent.session.readEvents())
@@ -64,6 +57,7 @@ function managedOnly() {
 }
 
 export function apply(ctx) {
+  const ui = language(ctx)
   const protectedAgents = new Map()
   function release(agent) {
     const cleanup = protectedAgents.get(agent)
@@ -103,59 +97,98 @@ export function apply(ctx) {
   )
 
   async function control(agent, line, signal) {
+    const t = ui.text()
+    if (!line || line === 'help') return ok(help(t))
+    if (/^(lang|language)(\s|$)/.test(line)) {
+      const choice = line.replace(/^\S+\s*/, '').toLowerCase()
+      if (choice && !['auto', 'en', 'zh'].includes(choice))
+        return error(t('Use /slip lang auto|en|zh', '请使用 /slip lang auto|en|zh'))
+      if (choice) ui.select(choice)
+      return ok(ui.status())
+    }
     const state = await history(agent)
-    if (!line || line === 'help') return ok(help)
     if (line === 'on') {
       protect(agent)
       return ok(
-        'TimeSlip ON · 已开启。Only managed text and notes. Host files and third-party memory are outside the snapshot.\n' +
-          help,
+        t(
+          'TimeSlip ON · Only managed text and notes. Host files and third-party memory are outside the snapshot.',
+          'TimeSlip 已开启 · 仅保护受管文本和专属记忆，不包含宿主文件和第三方记忆。',
+        ) +
+          '\n' +
+          help(t),
       )
     }
     if (line === 'off') {
       release(agent)
-      return ok('TimeSlip OFF · Host tools available. Existing session history remains.')
+      return ok(
+        t(
+          'TimeSlip OFF · Host tools available. Existing session history remains.',
+          'TimeSlip 已关闭 · 宿主工具已恢复，现有聊天记录仍保留。',
+        ),
+      )
     }
-    if (!state.active || !protectedAgents.has(agent)) return error('请先开启 · Run /slip on')
+    if (!state.active || !protectedAgents.has(agent))
+      return error(t('Run /slip on first', '请先运行 /slip on'))
     if (line === 'list') {
       const rows = state.turns.map(
         ({ prompts, cut }, i) =>
           i +
           1 +
           '. ' +
-          (cut === null ? '[排队消息 · unavailable] ' : '') +
+          (cut === null ? t('[Queued · unavailable] ', '[排队消息 · 不可用] ') : '') +
           prompts.join(' / ').replace(/\s+/g, ' ').slice(0, 100),
       )
-      return ok((rows.join('\n') || 'No protected turns yet') + '\n/slip fork N → before turn N')
+      return ok(
+        (rows.join('\n') || t('No protected turns yet', '还没有受保护的轮次')) +
+          t('\n/slip fork N → before turn N', '\n/slip fork N → 回到第 N 轮之前另试'),
+      )
     }
     if (line === 'state') return ok(runTool(state, { op: 'state' }))
     if (line.startsWith('read '))
-      return ok(runTool(state, { op: 'read', key: line.slice(5).trim() }) || '[empty]')
+      return ok(
+        runTool(state, { op: 'read', key: line.slice(5).trim() }) || t('[empty]', '[空文件]'),
+      )
     const fork = /^fork\s+([1-9]\d*)$/.exec(line)
-    if (!fork) return error(help)
+    if (!fork) return error(help(t))
     const atSeq = cutBefore(state, Number(fork[1]))
     signal.throwIfAborted()
     const { sessionId } = await ctx.sessionController.fork({ sessionId: agent.session.id, atSeq })
-    const title = 'TimeSlip · before ' + fork[1] + ' · ' + sessionId.slice(-6)
+    const title =
+      'TimeSlip · ' +
+      t('before turn ' + fork[1], '第 ' + fork[1] + ' 轮之前') +
+      ' · ' +
+      sessionId.slice(-6)
     try {
       await ctx.sessionController.rename({ sessionId, title })
     } catch {
-      return ok('Fork created. Find the new session in the sidebar: ' + sessionId)
+      return ok(
+        t('New attempt created. Find it in the sidebar · ', '已创建新尝试，请在侧栏查找 · ') +
+          sessionId,
+      )
     }
-    return ok('已保留原对话。请在侧栏打开新尝试 · Open in sidebar: ' + title + '\n' + sessionId)
+    return ok(
+      t(
+        'Original kept. Open this attempt in the sidebar · ',
+        '已保留原对话。请在侧栏打开新尝试 · ',
+      ) +
+        title +
+        '\n' +
+        sessionId,
+    )
   }
 
   ctx.commands.register({
     name: 'slip',
     definitionId: 'dsh-timeslip/slip',
-    description: 'TimeSlip · rewind conversation, notes and managed files',
-    input: { hint: 'on | list | fork N | state | read NAME | off' },
+    description: 'TimeSlip · /slip help · /slip lang auto|en|zh',
+    input: { hint: 'on | list | fork N | state | read NAME | off | lang' },
     async handler({ agent, rawInput, signal }) {
-      if (agent.status !== 'idle') return error('Wait for this turn to finish.')
+      if (agent.status !== 'idle')
+        return error(ui.text()('Wait for this turn to finish.', '请等待本轮结束。'))
       try {
         return await agent.runMaintenance(async () => control(agent, rawInput.trim(), signal))
       } catch (e) {
-        return error('TimeSlip: ' + String(e.message).slice(0, 180))
+        return error('TimeSlip: ' + ui.text()(String(e.message).slice(0, 180)))
       }
     },
   })

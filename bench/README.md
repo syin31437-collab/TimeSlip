@@ -2,6 +2,10 @@
 
 A reproducible check of the input to an agent after a fork. The hosts and their persistence are real. The model responses are scripted, so there is no API key, task-quality score or token-saving estimate. Use a disposable development environment. Installation can access package registries.
 
+## Language checks
+
+Run `python3 -B -m unittest discover -s tests` and `node --test tests/*.mjs` for the Hermes and DSH preference checks. With QwenPaw 2.3.1, Python Playwright and Google Chrome installed, run `python3 -B bench/qwenpaw_i18n.py` for an optional browser check. It installs the local ZIP into a disposable host and verifies that both languages preserve messages, rewind controls and the distinction between host receipts and protected model input.
+
 ## Three hosts
 
 For the [DeepSeek Flash audit](deepseek.md) use the separate, opt-in paid runner. [Recorded results](deepseek-results.json) include a digest of each body forwarded to the model provider.

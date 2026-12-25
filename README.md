@@ -22,6 +22,8 @@ TimeSlip 给 **QwenPaw、DeepSeek Harness（DSH Web）和 Hermes Agent** 加了�
 
 ## 2. 从哪儿开始
 
+**开发版语言设置**　QwenPaw 插件 2.2.0、DSH Web 插件 0.2.0 和 Hermes 插件 0.3.0默认跟随各自宿主。QwenPaw 在「TimeSlip → 设置 → 语言」里切换。DSH 和 Hermes 输入 `/slip lang en` 切英文，`/slip lang zh` 切中文，`/slip lang auto` 恢复跟随。语言选择跨对话保留，不随回档改变。下表中的已发布版本早于这次更新。
+
 | 入口 | 能做什么 | 已测环境 |
 | --- | --- | --- |
 | [QwenPaw 插件市场](https://platform.agentscope.io/plugins/timeslip) | 从这句重说、另试一次、切换、撤销、采用，按需授权扩展工具 | QwenPaw 2.3.1，插件 2.1.3 |
