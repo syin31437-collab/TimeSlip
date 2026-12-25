@@ -4,7 +4,7 @@ This plugin registers **`hermes timeslip`**. Start an isolated conversation, for
 
 Tested with the macOS source installation of Hermes Agent 0.17.0 and DeepSeek Flash. This version uses the native CLI plugin API and depends on the memory review and SessionDB interfaces in that version. Other builds, Windows, Desktop, Gateway and Hermes' own `/rewind` are unverified.
 
-## Language in the 0.3.0 development build
+## Language in the 0.3.0 release
 
 TimeSlip uses the Hermes interface language (`HERMES_LANGUAGE`, then `display.language`) and falls back to English. Run `/slip lang` to check, `/slip lang zh` or `/slip lang en` to override and `/slip lang auto` to follow Hermes again. You can also start with `hermes timeslip --lang en`. The choice applies across chats in this Hermes profile. It stays out of the worker and saved turns. File contents, model replies, branch identifiers and structured output keep their original values.
 
@@ -12,13 +12,13 @@ TimeSlip uses the Hermes interface language (`HERMES_LANGUAGE`, then `display.la
 
 ## Install the published version
 
-Download [hermes-timeslip-0.2.0.zip](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/hermes-timeslip-0.2.0.zip) and run the following from the download directory. Select the same Hermes profile for installation and use. The snippet leaves an existing plugin directory untouched.
+Download [hermes-timeslip-0.3.0.zip](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/hermes-timeslip-0.3.0.zip) and run the following from the download directory. Select the same Hermes profile for installation and use. This ZIP is a manual install from GitHub. The plugin depends on Hermes 0.17.0 internals and is not listed in the Hermes catalog. The snippet leaves an existing plugin directory untouched. To try 0.3.0 alongside an older version, use a fresh profile.
 
 ```sh
 plugins="${HERMES_HOME:-$HOME/.hermes}/plugins"
 mkdir -p "$plugins"
 if test ! -e "$plugins/timeslip"; then
-  unzip -n hermes-timeslip-0.2.0.zip -d "$plugins" &&
+  unzip -n hermes-timeslip-0.3.0.zip -d "$plugins" &&
   hermes plugins enable timeslip
 fi
 hermes timeslip --chat transit --ask '/slip branches'

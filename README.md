@@ -1,6 +1,6 @@
-<a href="https://github.com/user-attachments/assets/6fd7bbc8-5016-4293-8053-ef76c0b38c9a"><picture><source media="(max-width: 580px)" srcset="docs/assets/timeslip-en-mobile.jpg"><img src="docs/assets/timeslip-en.jpg" width="100%" alt="What if we could go back? Rewind your AI agent’s conversation, memory and files. Watch the one-minute TimeSlip film."></picture></a>
+<a href="https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-1080p.en.mp4"><picture><source media="(max-width: 580px)" srcset="docs/assets/timeslip-en-mobile.jpg"><img src="docs/assets/timeslip-en.jpg" width="100%" alt="What if we could go back? Rewind your AI agent’s conversation, memory and files. Watch the one-minute TimeSlip film."></picture></a>
 
-<p align="center"><a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#python-api">API</a> &nbsp;·&nbsp; <a href="#timeslip-bench">Bench</a> &nbsp;·&nbsp; <a href="https://github.com/user-attachments/assets/6fd7bbc8-5016-4293-8053-ef76c0b38c9a">Film</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#python-api">API</a> &nbsp;·&nbsp; <a href="#timeslip-bench">Bench</a> &nbsp;·&nbsp; <a href="https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-1080p.en.mp4">Film</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a></p>
 
 # TimeSlip · Agent rewind
 
@@ -14,26 +14,26 @@ Start a **new chat** with a tool-capable model. Turn on protection before the fi
 
 | Start here | First action | Tested host |
 | --- | --- | --- |
-| [QwenPaw plugin](https://platform.agentscope.io/plugins/timeslip) | Select **Enable rewind** (开启回档) at the top right | QwenPaw 2.3.1 |
+| [QwenPaw plugin](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-2.2.0.zip) | Select **Enable rewind** (开启回档) at the top right | QwenPaw 2.3.1 |
 | [DSH Web plugin](integrations/dsh/README.md) | Install the bundle and send `/slip on` | DSH 0.3.0-rc.4 |
 | [Hermes CLI plugin](integrations/hermes/README.md) | Run `hermes timeslip --chat transit` | Hermes Agent 0.17.0 |
 | [Python library](#python-api) | Run `python -m pip install .` from the repository root | Python 3.10+ |
-| [Hermes memory probe](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/timeslip-audit-0.1.0.zip) | Compare saved notes with search results in a temporary profile | Hermes Agent 0.17.0 |
+| [Hermes memory probe](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/timeslip-audit-0.1.0.zip) | Compare saved notes with search results in a temporary profile | Hermes Agent 0.17.0 |
 
-**Which version has English controls?** The [public release `multi-host-v0.2.0`](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.2.0) predates the language switch. The source builds below follow the host language by default. They support English and Simplified Chinese, with English as the fallback.
+All three plugins in [`multi-host-v0.3.0`](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.3.0) follow the host language by default. They support English and Simplified Chinese, with English as the fallback.
 
-| Plugin | Public package | Source build | Switch languages in the source build |
-| --- | --- | --- | --- |
-| QwenPaw | [2.1.3](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/TimeSlip-2.1.3.zip) | 2.2.0 | **TimeSlip → Settings → Language** |
-| DSH Web | [0.1.0](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/dsh-timeslip-0.1.0.tgz) | 0.2.0 | `/slip lang en`, `/slip lang zh` or `/slip lang auto` |
-| Hermes CLI | [0.2.0](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/hermes-timeslip-0.2.0.zip) | 0.3.0 | Same commands, or start with `hermes timeslip --lang en` |
+| Plugin | Download | Switch languages |
+| --- | --- | --- |
+| QwenPaw | [2.2.0 ZIP](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-2.2.0.zip) | **TimeSlip → Settings → Language** |
+| DSH Web | [0.2.0 TGZ](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/dsh-timeslip-0.2.0.tgz) | `/slip lang en`, `/slip lang zh` or `/slip lang auto` |
+| Hermes CLI | [0.3.0 ZIP](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/hermes-timeslip-0.3.0.zip) | Same commands, or start with `hermes timeslip --lang en` |
 
 The preference stays in your browser for QwenPaw and in the current profile for DSH and Hermes. It survives rewinds and restarts. Switching languages leaves your messages, files, notes and model replies alone.
 
 <details>
 <summary><strong>QwenPaw · Install, rewind and keep both attempts</strong></summary>
 
-The [marketplace plugin](https://platform.agentscope.io/plugins/timeslip) has Chinese controls. For the bilingual build, run `python3 integrations/qwenpaw/build.py` from the repository root and upload `dist/TimeSlip-2.2.0.zip` in QwenPaw. You can select a language on the opening panel before enabling rewind.
+Download [TimeSlip 2.2.0](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-2.2.0.zip), upload the ZIP in QwenPaw’s plugin manager and enable it. You can choose a language before enabling rewind. The [marketplace](https://platform.agentscope.io/plugins/timeslip) version 2.1.3 has Chinese controls only.
 
 | English control | Chinese control | Where to look |
 | --- | --- | --- |
@@ -58,14 +58,12 @@ In **Plugins**, enable experimental custom plugin indexes. Under **Discover**, a
 git+https://github.com/syin31437-collab/TimeSlip.git
 ```
 
-The [JSON index](https://raw.githubusercontent.com/syin31437-collab/TimeSlip/main/index.json) points to 0.1.0. To install the [tarball](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/dsh-timeslip-0.1.0.tgz) instead, run these commands in the download directory with Node 24 and pnpm 10.
+The [JSON index](https://raw.githubusercontent.com/syin31437-collab/TimeSlip/main/index.json) points to 0.2.0. To install the [tarball](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/dsh-timeslip-0.2.0.tgz) instead, run these commands in the download directory with Node 24 and pnpm 10.
 
 ```sh
-dsh plugin --profile web add "$PWD/dsh-timeslip-0.1.0.tgz"
+dsh plugin --profile web add "$PWD/dsh-timeslip-0.2.0.tgz"
 dsh web
 ```
-
-For the bilingual build, run `npm pack --ignore-scripts` in `integrations/dsh` and use `dsh-timeslip-0.2.0.tgz` in the install command above.
 
 In a new chat, send each line separately. Wait for each turn to finish and check that the writes succeeded.
 
@@ -84,7 +82,7 @@ Open the new **TimeSlip** session in the sidebar. `/slip read color.txt` and `/s
 <details>
 <summary><strong>Hermes CLI · Start a protected chat and search its history</strong></summary>
 
-[Install the published plugin](integrations/hermes/README.md) or copy [the source folder](integrations/hermes/timeslip) to `plugins/timeslip` inside a fresh Hermes profile for bilingual controls. In that profile, run `hermes plugins enable timeslip` and then `hermes timeslip --chat transit`. This opens a separate protected chat. Existing Hermes sessions stay where they are.
+[Install and enable the plugin](integrations/hermes/README.md) in your chosen Hermes profile. Run `hermes timeslip --chat transit` to open a separate protected chat. Existing Hermes sessions stay where they are.
 
 Use `/slip list` to find a turn, `/slip fork 2` to try again before turn two, `/slip branches` to see attempts and `/slip back` to return. `/slip adopt` makes the current attempt main and keeps the old one.
 
@@ -92,7 +90,7 @@ Use `/slip list` to find a turn, `/slip fork 2` to try again before turn two, `/
 
 </details>
 
-[Public packages](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.2.0) · [SHA256SUMS](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/SHA256SUMS) · [Original QwenPaw discussion](https://github.com/agentscope-ai/QwenPaw/discussions/9467)
+[Public packages](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.3.0) · [SHA256SUMS](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/SHA256SUMS) · [Original QwenPaw discussion](https://github.com/agentscope-ai/QwenPaw/discussions/9467) · [1080p film](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-1080p.en.mp4)
 
 ## Why not start a new chat?
 
@@ -124,7 +122,7 @@ If you emailed a customer on turn two, the customer still has the email.
 
 ## Python API
 
-Run `python -m pip install .` from the repository root or install the [wheel](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/timeslip_agent_core-0.1.0-py3-none-any.whl). Python 3.10+, no runtime dependencies.
+Run `python -m pip install .` from the repository root or install the [wheel](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/timeslip_agent_core-0.1.0-py3-none-any.whl). Python 3.10+, no runtime dependencies.
 
 ```python
 from timeslip_core import Timeline
@@ -184,7 +182,7 @@ These are checks within three runs. Literal matching can miss paraphrases. Long-
 <details>
 <summary><strong>Scripted controls and earlier experiments</strong></summary>
 
-[TimeSlip Bench](bench/README.md) also runs the three hosts against local scripted models. We reran this check on the source builds above. The [recorded grades](bench/offline-three.json) matched, including the 10 checks left unverified.
+[TimeSlip Bench](bench/README.md) also runs the three hosts against local scripted models. We reran this check on the three bilingual plugins. The [recorded grades](bench/offline-three.json) matched, including the 10 checks left unverified.
 
 | What we inspected | Calls | PASS | FAIL | UNVERIFIED |
 | --- | ---: | ---: | ---: | ---: |

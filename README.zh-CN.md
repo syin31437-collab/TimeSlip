@@ -1,6 +1,6 @@
-<a href="https://github.com/user-attachments/assets/6fd7bbc8-5016-4293-8053-ef76c0b38c9a"><picture><source media="(max-width: 580px)" srcset="docs/assets/timeslip-zh-mobile.jpg"><img src="docs/assets/timeslip-zh.jpg" width="100%" alt="如果能回到那句话之前呢？让 AI 的对话、记忆和文件一起回档。观看 TimeSlip 一分钟短片。"></picture></a>
+<a href="https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-1080p.zh-CN.mp4"><picture><source media="(max-width: 580px)" srcset="docs/assets/timeslip-zh-mobile.jpg"><img src="docs/assets/timeslip-zh.jpg" width="100%" alt="如果能回到那句话之前呢？让 AI 的对话、记忆和文件一起回档。观看 TimeSlip 一分钟短片。"></picture></a>
 
-<p align="center"><a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#python-api">API</a> &nbsp;·&nbsp; <a href="#回档验收">实验</a> &nbsp;·&nbsp; <a href="https://github.com/user-attachments/assets/6fd7bbc8-5016-4293-8053-ef76c0b38c9a">短片</a> &nbsp;·&nbsp; <a href="README.md">English</a></p>
+<p align="center"><a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#python-api">API</a> &nbsp;·&nbsp; <a href="#回档验收">实验</a> &nbsp;·&nbsp; <a href="https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-1080p.zh-CN.mp4">短片</a> &nbsp;·&nbsp; <a href="README.md">English</a></p>
 
 # TimeSlip · 对话回档
 
@@ -14,26 +14,26 @@ TimeSlip 是一款 Agent 回档插件，支持 **QwenPaw**、**DeepSeek Harness�
 
 | 入口 | 第一步 | 已测宿主 |
 | --- | --- | --- |
-| [QwenPaw 插件市场](https://platform.agentscope.io/plugins/timeslip) | 在新聊天右上角点「开启回档」 | QwenPaw 2.3.1 |
+| [QwenPaw 插件](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-2.2.0.zip) | 在新聊天右上角点「开启回档」 | QwenPaw 2.3.1 |
 | [DSH Web 插件](integrations/dsh/README.md) | 安装后发送 `/slip on` | DSH 0.3.0-rc.4 |
 | [Hermes CLI 插件](integrations/hermes/README.md) | 安装后运行 `hermes timeslip --chat transit` | Hermes Agent 0.17.0 |
 | [Python 库](#python-api) | 在仓库根目录执行 `python -m pip install .` | Python 3.10+ |
-| [Hermes 记忆诊断](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/timeslip-audit-0.1.0.zip) | 在临时配置中对照记忆快照与历史检索结果 | Hermes Agent 0.17.0 |
+| [Hermes 记忆诊断](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/timeslip-audit-0.1.0.zip) | 在临时配置中对照记忆快照与历史检索结果 | Hermes Agent 0.17.0 |
 
-**哪个版本能切换语言？** [公开版 `multi-host-v0.2.0`](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.2.0)还没有语言开关。下表中的源码版默认跟随宿主，支持简体中文和英文，其他语言回退到英文。
+[本次发布 `multi-host-v0.3.0`](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.3.0) 的三个插件默认跟随宿主语言，支持简体中文和英文。宿主使用其他语言时显示英文。
 
-| 插件 | 公开安装包 | 源码版 | 源码版如何切换语言 |
-| --- | --- | --- | --- |
-| QwenPaw | [2.1.3](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/TimeSlip-2.1.3.zip) | 2.2.0 | 「TimeSlip → 设置 → 语言」 |
-| DSH Web | [0.1.0](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/dsh-timeslip-0.1.0.tgz) | 0.2.0 | `/slip lang zh`、`/slip lang en` 或 `/slip lang auto` |
-| Hermes CLI | [0.2.0](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/hermes-timeslip-0.2.0.zip) | 0.3.0 | 同上，也可以用 `hermes timeslip --lang zh` 启动 |
+| 插件 | 下载 | 切换语言 |
+| --- | --- | --- |
+| QwenPaw | [2.2.0 ZIP](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-2.2.0.zip) | 「TimeSlip → 设置 → 语言」 |
+| DSH Web | [0.2.0 TGZ](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/dsh-timeslip-0.2.0.tgz) | `/slip lang zh`、`/slip lang en` 或 `/slip lang auto` |
+| Hermes CLI | [0.3.0 ZIP](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/hermes-timeslip-0.3.0.zip) | 同上，也可以用 `hermes timeslip --lang zh` 启动 |
 
 QwenPaw 把语言偏好存在当前浏览器，DSH 和 Hermes 存在各自的配置目录。换对话、重启或回档都不会改掉这个选择。切换语言也不会翻译已有的消息、文件、记忆和模型回复。
 
 <details>
 <summary><strong>QwenPaw · 从这句重说、另试一次和采用</strong></summary>
 
-[插件市场](https://platform.agentscope.io/plugins/timeslip)里的版本使用中文按钮。要用双语版，在仓库根目录运行 `python3 integrations/qwenpaw/build.py`，然后在 QwenPaw 插件管理里上传 `dist/TimeSlip-2.2.0.zip`。开启回档前就可以从右上角面板切换语言。
+下载 [TimeSlip 2.2.0](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-2.2.0.zip)，在 QwenPaw 插件管理里上传 ZIP 并启用。开启回档前就可以从右上角面板切换语言。[插件市场](https://platform.agentscope.io/plugins/timeslip)的 2.1.3 版仅提供中文按钮。
 
 | 中文按钮 | 英文按钮 | 在哪里用 |
 | --- | --- | --- |
@@ -58,14 +58,12 @@ QwenPaw 把语言偏好存在当前浏览器，DSH 和 Hermes 存在各自的配
 git+https://github.com/syin31437-collab/TimeSlip.git
 ```
 
-[备用 JSON 索引](https://raw.githubusercontent.com/syin31437-collab/TimeSlip/main/index.json)指向 0.1.0。也可以下载 [tarball](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/dsh-timeslip-0.1.0.tgz)，用 Node 24 和 pnpm 10 在下载目录执行以下命令。
+[备用 JSON 索引](https://raw.githubusercontent.com/syin31437-collab/TimeSlip/main/index.json)指向 0.2.0。也可以下载 [tarball](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/dsh-timeslip-0.2.0.tgz)，用 Node 24 和 pnpm 10 在下载目录执行以下命令。
 
 ```sh
-dsh plugin --profile web add "$PWD/dsh-timeslip-0.1.0.tgz"
+dsh plugin --profile web add "$PWD/dsh-timeslip-0.2.0.tgz"
 dsh web
 ```
-
-要用双语版，在 `integrations/dsh` 目录运行 `npm pack --ignore-scripts`，把上面安装命令里的包名换成 `dsh-timeslip-0.2.0.tgz`。
 
 在新对话中逐条发送，等每轮结束，检查两次写入是否成功。
 
@@ -84,7 +82,7 @@ dsh web
 <details>
 <summary><strong>Hermes CLI · 开启保护、查询记忆和切换尝试</strong></summary>
 
-可以按[安装说明](integrations/hermes/README.md)使用公开版。如果想用双语版，把 [timeslip 源码目录](integrations/hermes/timeslip)复制到一份全新 Hermes 配置下的 `plugins/timeslip`。在这份配置中依次运行 `hermes plugins enable timeslip` 和 `hermes timeslip --chat transit`。这样会开启一条独立的受保护对话，已有的普通会话不受影响。
+按[安装说明](integrations/hermes/README.md)在目标 Hermes 配置中安装并启用插件，然后运行 `hermes timeslip --chat transit`。这样会开启一条独立的受保护对话，已有的普通会话不受影响。
 
 输入 `/slip list` 找到想改的那句，`/slip fork 2` 从第二句之前另试，`/slip branches` 列出所有尝试，`/slip back` 返回上一次尝试。`/slip adopt` 将当前尝试设为主线，旧主线仍可找回。
 
@@ -92,7 +90,7 @@ dsh web
 
 </details>
 
-[公开安装包](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.2.0) · [SHA256SUMS](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/SHA256SUMS) · [原版技术帖](https://github.com/agentscope-ai/QwenPaw/discussions/9467)
+[公开安装包](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.3.0) · [SHA256SUMS](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/SHA256SUMS) · [原版技术帖](https://github.com/agentscope-ai/QwenPaw/discussions/9467) · [1080p 双语原片](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/TimeSlip-1080p.zh-CN.mp4)
 
 ## 为什么不直接开个新对话？
 
@@ -132,7 +130,7 @@ dsh web
 
 ## Python API
 
-Python 3.10 及以上，无第三方运行时依赖。从仓库根目录执行 `python -m pip install .`，或安装 [Python wheel](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/timeslip_agent_core-0.1.0-py3-none-any.whl)。每个聊天使用一个 `Timeline`。
+Python 3.10 及以上，无第三方运行时依赖。从仓库根目录执行 `python -m pip install .`，或安装 [Python wheel](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/timeslip_agent_core-0.1.0-py3-none-any.whl)。每个聊天使用一个 `Timeline`。
 
 ```python
 from timeslip_core import Timeline
@@ -193,7 +191,7 @@ Hermes 的后台记忆提炼还把一个随机称呼写进了 `USER.md`。回档
 <details>
 <summary><strong>本地脚本对照与早期实验</strong></summary>
 
-[TimeSlip Bench](bench/README.md) 也可以用本地脚本模型跑三套真实宿主。上面列出的源码版复跑结果和[已记录的三端成绩](bench/offline-three.json)一致，仍有 10 项未验证。
+[TimeSlip Bench](bench/README.md) 也可以用本地脚本模型跑三套真实宿主。本次双语版复跑结果和[已记录的三端成绩](bench/offline-three.json)一致，仍有 10 项未验证。
 
 | 检查位置 | 请求数 | PASS | FAIL | UNVERIFIED |
 | --- | ---: | ---: | ---: | ---: |

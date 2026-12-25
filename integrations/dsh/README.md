@@ -2,7 +2,7 @@
 
 A DSH Web plugin for trying a different prompt with the earlier chat, text files and notes. The original session stays in the sidebar. Tested on macOS with @deepseek-ai/dsh 0.3.0-rc.4, Node 24.22.3 and pnpm 10.34.10. Other releases, desktop and TUI are unverified.
 
-### Language in the 0.2.0 development build
+### Language in the 0.2.0 release
 
 Run `/slip lang` to check the current setting, even before `/slip on`. Use `/slip lang en` for English, `/slip lang zh` for Simplified Chinese and `/slip lang auto` to follow DSH again. The preference belongs to the Web profile. An explicit DSH language takes precedence over the browser in auto mode. When DSH follows the browser, the latest connected owner to report a language sets the profile fallback. Before a browser connects, the server locale is used. Other languages fall back to English. Earlier command results and session titles keep their original wording.
 
@@ -10,11 +10,11 @@ Run `/slip lang` to check the current setting, even before `/slip on`. Use `/sli
 
 ### Published version
 
-Download [dsh-timeslip-0.1.0.tgz](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.2.0/dsh-timeslip-0.1.0.tgz). Run these commands in the directory containing the archive with the matching DSH CLI on PATH. Restart the Web host if it was already running.
+Download [dsh-timeslip-0.2.0.tgz](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.3.0/dsh-timeslip-0.2.0.tgz). Run these commands in the directory containing the archive with the matching DSH CLI on PATH. Restart the Web host if it was already running.
 
 ```sh
 dsh --version
-dsh plugin --profile web add "$PWD/dsh-timeslip-0.1.0.tgz"
+dsh plugin --profile web add "$PWD/dsh-timeslip-0.2.0.tgz"
 dsh web
 ```
 
@@ -30,7 +30,7 @@ Write 60 to plan.txt and change the budget note to 60.
 /slip fork 2
 ```
 
-Open **TimeSlip · before 2 · …** in the sidebar. Check `/slip state` and `/slip read plan.txt` again. If both writes succeeded, expect 100 in the new session and 60 in the original. A model can skip a requested tool call. Inspect the tool results before drawing conclusions.
+Open **TimeSlip · before turn 2 · …** or **TimeSlip · 第 2 轮之前 · …** in the sidebar. Check `/slip state` and `/slip read plan.txt` again. If both writes succeeded, expect 100 in the new session and 60 in the original. A model can skip a requested tool call. Inspect the tool results before drawing conclusions.
 
 - Numbering begins at `/slip on`. A fork cuts **before** the selected protected user turn, including any steering inputs in that turn. Cuts with queued inputs are refused. Wait until idle before running commands.
 - `/slip off` restores ordinary tool availability. Switching protection on again starts a new list. Earlier TimeSlip data persists in this session. Use a fresh chat for an empty store.
@@ -38,4 +38,4 @@ Open **TimeSlip · before 2 · …** in the sidebar. Check `/slip state` and `/s
 - During protection the agent tool registry is restricted to `timeslip`. No shell, MCP or host file tools. Only managed text and notes follow the fork. The real working directory is still shared. Host commands, other plugins, injected context, external services, raw event logs and global memory can lie outside this policy. Disabling the plugin removes its restrictions.
 - This version uses native sibling sessions. Pick either in the sidebar. It does not implement QwenPaw's adopt or undo actions. It provides logical separation within a trusted host. Do not put secrets in the session log.
 
-For the bilingual source build, run `npm pack --ignore-scripts` in this directory and install `dsh-timeslip-0.2.0.tgz` with the same command. The new attempt appears as **TimeSlip · before turn 2 · …** or **TimeSlip · 第 2 轮之前 · …**. Source, Bench and limitations are in [TimeSlip](https://github.com/syin31437-collab/TimeSlip).
+To build from source, run `npm pack --ignore-scripts` in this directory and install `dsh-timeslip-0.2.0.tgz` with the same command. Source, Bench and limitations are in [TimeSlip](https://github.com/syin31437-collab/TimeSlip).

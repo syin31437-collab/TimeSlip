@@ -16,6 +16,17 @@
       "metadata": { "keywords": ["agent-memory", "rewind", "dsh-plugin", "conversation-branching", "记忆", "回档"] },
       "versions": [
         {
+          "version": "0.2.0",
+          "publishTimestamp": 1798185701,
+          "engines": { "dsh": "0.3.0-rc.4" },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/syin31437-collab/TimeSlip",
+            "commit": "d530fcf9490d42e59d88d37a5aad8ab78bde0ccd",
+            "path": "integrations/dsh"
+          }
+        },
+        {
           "version": "0.1.0",
           "publishTimestamp": 1798180256,
           "engines": { "dsh": "0.3.0-rc.4" },
