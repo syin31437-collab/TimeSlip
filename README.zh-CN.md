@@ -1,6 +1,6 @@
 <div align="center"><a href="https://github.com/user-attachments/assets/d1007935-e6d4-418a-9c42-e239b2d5f06a"><picture><source media="(max-width: 580px)" srcset="docs/assets/timeslip-zh-mobile.jpg"><img src="docs/assets/timeslip-zh.jpg" width="100%" alt="如果能回到那句话之前呢？让 AI 的对话、记忆和文件一起回档。观看 TimeSlip 一分钟短片。"></picture></a></div>
 
-<p align="center"><a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#python-api">API</a> &nbsp;·&nbsp; <a href="#回档验收">实验</a> &nbsp;·&nbsp; <a href="https://github.com/user-attachments/assets/d1007935-e6d4-418a-9c42-e239b2d5f06a">短片</a> &nbsp;·&nbsp; <a href="README.md">English</a></p>
+<p align="center"><a href="#快速开始">快速开始</a> · <a href="#python-api">API</a> · <a href="#回档验收">实验</a> · <a href="https://github.com/user-attachments/assets/d1007935-e6d4-418a-9c42-e239b2d5f06a">短片</a> · <a href="README.md">English</a></p>
 
 # TimeSlip · 对话回档
 

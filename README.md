@@ -1,6 +1,6 @@
 <div align="center"><a href="https://github.com/user-attachments/assets/2225b342-e438-4ca7-b0b8-168d003933f7"><picture><source media="(max-width: 580px)" srcset="docs/assets/timeslip-en-mobile.jpg"><img src="docs/assets/timeslip-en.jpg" width="100%" alt="What if we could go back? Rewind your AI agent’s conversation, memory and files. Watch the one-minute TimeSlip film."></picture></a></div>
 
-<p align="center"><a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#python-api">API</a> &nbsp;·&nbsp; <a href="#timeslip-bench">Bench</a> &nbsp;·&nbsp; <a href="https://github.com/user-attachments/assets/2225b342-e438-4ca7-b0b8-168d003933f7">Film</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#python-api">API</a> · <a href="#timeslip-bench">Bench</a> · <a href="https://github.com/user-attachments/assets/2225b342-e438-4ca7-b0b8-168d003933f7">Film</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
 # TimeSlip · Agent rewind
 
