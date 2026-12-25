@@ -17,12 +17,12 @@
       "versions": [
         {
           "version": "0.2.0",
-          "publishTimestamp": 1798185701,
+          "publishTimestamp": 1798185782,
           "engines": { "dsh": "0.3.0-rc.4" },
           "source": {
             "type": "git",
             "url": "https://github.com/syin31437-collab/TimeSlip",
-            "commit": "d530fcf9490d42e59d88d37a5aad8ab78bde0ccd",
+            "commit": "7440647df6339e48d2e32bfd93ff0b9763e4b123",
             "path": "integrations/dsh"
           }
         },
