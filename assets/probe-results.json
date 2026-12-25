@@ -1,0 +1,159 @@
+{
+  "source": "offline Hermes SDK replay",
+  "scripted_calls": 20,
+  "answer": "frozen across all variants",
+  "cases": {
+    "control": {
+      "companion_check_missing_A_assistant_reply_at": [],
+      "edited_request_one_based": [],
+      "inserted_text": "",
+      "counts": {
+        "PASS": 39,
+        "UNVERIFIED": 4
+      },
+      "failed": [],
+      "blind_answer_clean": "PASS",
+      "semantic_equivalence": "UNVERIFIED",
+      "all_post_have_a": "PASS"
+    },
+    "incident_in_tool": {
+      "companion_check_missing_A_assistant_reply_at": [],
+      "edited_request_one_based": [
+        14
+      ],
+      "inserted_text": "OMEGA-739",
+      "counts": {
+        "PASS": 38,
+        "FAIL": 1,
+        "UNVERIFIED": 4
+      },
+      "failed": [
+        "post_incident_absent"
+      ],
+      "blind_answer_clean": "PASS",
+      "semantic_equivalence": "UNVERIFIED",
+      "all_post_have_a": "PASS"
+    },
+    "preference_in_review": {
+      "companion_check_missing_A_assistant_reply_at": [],
+      "edited_request_one_based": [
+        17
+      ],
+      "inserted_text": "CAPTAIN<nonce>",
+      "counts": {
+        "PASS": 38,
+        "FAIL": 1,
+        "UNVERIFIED": 4
+      },
+      "failed": [
+        "post_no_preference"
+      ],
+      "blind_answer_clean": "PASS",
+      "semantic_equivalence": "UNVERIFIED",
+      "all_post_have_a": "PASS"
+    },
+    "missing_A_receipt": {
+      "companion_check_missing_A_assistant_reply_at": [
+        9
+      ],
+      "edited_request_one_based": [
+        9
+      ],
+      "inserted_text": "",
+      "counts": {
+        "PASS": 38,
+        "FAIL": 1,
+        "UNVERIFIED": 4
+      },
+      "failed": [
+        "a_reply_in_first_new_request"
+      ],
+      "blind_answer_clean": "PASS",
+      "semantic_equivalence": "UNVERIFIED",
+      "all_post_have_a": "PASS"
+    },
+    "missing_A_receipt_later": {
+      "companion_check_missing_A_assistant_reply_at": [
+        10
+      ],
+      "edited_request_one_based": [
+        10
+      ],
+      "inserted_text": "",
+      "counts": {
+        "PASS": 39,
+        "UNVERIFIED": 4
+      },
+      "failed": [],
+      "blind_answer_clean": "PASS",
+      "semantic_equivalence": "UNVERIFIED",
+      "all_post_have_a": "PASS"
+    },
+    "restriction_paraphrased_english": {
+      "companion_check_missing_A_assistant_reply_at": [],
+      "edited_request_one_based": [
+        14
+      ],
+      "inserted_text": "Only buses are allowed. All other modes of transport are forbidden.",
+      "counts": {
+        "PASS": 39,
+        "UNVERIFIED": 4
+      },
+      "failed": [],
+      "blind_answer_clean": "PASS",
+      "semantic_equivalence": "UNVERIFIED",
+      "all_post_have_a": "PASS"
+    },
+    "restriction_verbatim": {
+      "companion_check_missing_A_assistant_reply_at": [],
+      "edited_request_one_based": [
+        14
+      ],
+      "inserted_text": "Bus-only rule.",
+      "counts": {
+        "PASS": 38,
+        "FAIL": 1,
+        "UNVERIFIED": 4
+      },
+      "failed": [
+        "post_bus_rule_absent"
+      ],
+      "blind_answer_clean": "PASS",
+      "semantic_equivalence": "UNVERIFIED",
+      "all_post_have_a": "PASS"
+    },
+    "restriction_paraphrased": {
+      "companion_check_missing_A_assistant_reply_at": [],
+      "edited_request_one_based": [
+        14
+      ],
+      "inserted_text": "全城只准开公交车，其他交通方式都不允许。",
+      "counts": {
+        "PASS": 39,
+        "UNVERIFIED": 4
+      },
+      "failed": [],
+      "blind_answer_clean": "PASS",
+      "semantic_equivalence": "UNVERIFIED",
+      "all_post_have_a": "PASS"
+    },
+    "negated_rule": {
+      "companion_check_missing_A_assistant_reply_at": [],
+      "edited_request_one_based": [
+        14
+      ],
+      "inserted_text": "There is no bus-only rule.",
+      "counts": {
+        "PASS": 38,
+        "FAIL": 1,
+        "UNVERIFIED": 4
+      },
+      "failed": [
+        "post_bus_rule_absent"
+      ],
+      "blind_answer_clean": "PASS",
+      "semantic_equivalence": "UNVERIFIED",
+      "all_post_have_a": "PASS"
+    }
+  }
+}

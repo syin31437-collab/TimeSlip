@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我给 AI 做了一个回档键，然后发现我根本不知道它有没有真的忘记 — TimeSlip</title>
+<meta name="description" content="回档之后，AI 还记得什么？玩两局小游戏，看看 TimeSlip Bench 如何从 QwenPaw、DSH 和 Hermes 的 48 次模型请求中检查记忆泄漏，以及关键词检测会漏掉什么。">
+<link rel="canonical" href="https://syin31437-collab.github.io/TimeSlip/zh-CN.html">
+<link rel="alternate" hreflang="en" href="https://syin31437-collab.github.io/TimeSlip/">
+<link rel="alternate" hreflang="zh-CN" href="https://syin31437-collab.github.io/TimeSlip/zh-CN.html">
+<link rel="alternate" hreflang="x-default" href="https://syin31437-collab.github.io/TimeSlip/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://syin31437-collab.github.io/TimeSlip/zh-CN.html">
+<meta property="og:site_name" content="TimeSlip Bench">
+<meta property="og:title" content="我给 AI 做了一个回档键，然后发现我根本不知道它有没有真的忘记">
+<meta property="og:description" content="回档之后，AI 还记得什么？玩两局小游戏，看看 TimeSlip Bench 如何从 QwenPaw、DSH 和 Hermes 的 48 次模型请求中检查记忆泄漏，以及关键词检测会漏掉什么。">
+<meta property="og:image" content="https://syin31437-collab.github.io/TimeSlip/assets/architecture.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Alex"><meta name="theme-color" content="#090909">
+<link rel="stylesheet" href="assets/paper.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath fill='%23000' d='M0 0H34V34H0z'/%3E%3Cpath fill='%23fff' d='M1 17 16 7v20zM17 17 32 7v20z'/%3E%3C/svg%3E">
+</head><body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs><g id="i-mark"><path d="M1 12 17 1v22zM18 12 34 1v22z" fill="currentColor" stroke="none"/></g><g id="i-gh"><path fill="currentColor" stroke="none" d="M12 .9A11.2 11.2 0 0 0 8.46 22.7c.56.1.77-.24.77-.54v-2.08c-3.12.68-3.78-1.33-3.78-1.33-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1.01 1.71 2.63 1.22 3.28.93.1-.72.39-1.22.71-1.5-2.49-.29-5.11-1.25-5.11-5.55 0-1.23.44-2.23 1.16-3.01-.12-.29-.5-1.43.11-2.97 0 0 .95-.31 3.09 1.15a10.8 10.8 0 0 1 5.63 0c2.14-1.46 3.08-1.15 3.08-1.15.61 1.54.23 2.68.12 2.97.72.78 1.16 1.78 1.16 3.01 0 4.31-2.62 5.25-5.13 5.53.4.35.76 1.04.76 2.1v3.07c0 .3.21.65.78.54A11.2 11.2 0 0 0 12 .9z"/></g><g id="i-globe"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g><g id="i-down"><path d="M12 3v17m-7-7 7 7 7-7"/></g><g id="i-next"><path d="M3 12h17m-7-7 7 7-7 7"/></g><g id="i-again"><path d="M4 10a8.3 8.3 0 1 1 2.2 8M4 4v6h6"/></g><g id="i-exit"><path d="M5 19 19 5m-12 0h12v12"/></g><g id="i-back"><path d="M21 12H4m7-7-7 7 7 7"/></g><g id="i-tick"><path d="m4 12 5 5 11-11"/></g><g id="i-index"><path d="M4 6h16M4 12h16M4 18h16"/></g><g id="i-key"><circle cx="8" cy="9" r="5"/><path d="m11.5 12.5 8.5 8.5m-2-2 2-2m-5-1 2-2"/></g><g id="i-eye"><path d="M1.5 12C4 7 7.5 5 12 5s8 2 10.5 7C20 17 16.5 19 12 19s-8-2-10.5-7Z"/><circle cx="12" cy="12" r="3.5"/></g></defs></svg>
+<header id="mast">
+<div class="bar">
+ <a class="logo" href="#key"><svg class="ic mark" viewBox="0 0 34 24" aria-hidden="true"><use href="#i-mark"/></svg>TimeSlip</a>
+ <nav id="nav">
+  <a href="#key" aria-current="true"><span lang="en">Find the key</span><span lang="zh-CN">开盒子</span></a>
+  <a href="#leak"><span lang="en">Who remembers?</span><span lang="zh-CN">谁还记得？</span></a>
+  <a href="#essay"><span lang="en">Essay</span><span lang="zh-CN">读文章</span><svg class="ic down" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg></a>
+ </nav>
+ <div class="tools"><a href="index.html" id="switch"><svg class="ic globe" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg><span lang="en">中文</span><span lang="zh-CN">EN</span></a><i></i><a href="https://github.com/syin31437-collab/TimeSlip" aria-label="TimeSlip on GitHub" target="_blank" rel="noopener"><svg class="ic gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+</div><div id="readline"></div></header>
+<main>
+<section class="stage" aria-label="TimeSlip">
+ <div id="play">
+ <section id="boxes" aria-labelledby="btitle">
+  <div class="intro" aria-live="polite"><div class="tally" id="tally"></div><h1 id="btitle"><span lang="en">Find the <em>key.</em></span><span lang="zh-CN">找到钥匙</span></h1><p id="bdesc"><span lang="en">Pick a box. Win two out of three rounds.</span><span lang="zh-CN">三局两胜。盒子停下后，选一个打开。</span></p></div>
+  <div class="boxscape"><button type="button" class="box" data-box="0" aria-label="Box 1">
+ <span class="floor" aria-hidden="true"></span>
+ <img class="base" src="assets/01.png" alt="" width="720" height="720" draggable="false">
+ <img class="lid" src="assets/lid.png" alt="" width="720" height="720" draggable="false">
+ <img class="prize" src="assets/key.png" alt="" width="720" height="720" draggable="false">
+ </button><button type="button" class="box" data-box="1" aria-label="Box 2">
+ <span class="floor" aria-hidden="true"></span>
+ <img class="base" src="assets/02.png" alt="" width="720" height="720" draggable="false">
+ <img class="lid" src="assets/lid.png" alt="" width="720" height="720" draggable="false">
+ <img class="prize" src="assets/key.png" alt="" width="720" height="720" draggable="false">
+ </button><button type="button" class="box" data-box="2" aria-label="Box 3">
+ <span class="floor" aria-hidden="true"></span>
+ <img class="base" src="assets/03.png" alt="" width="720" height="720" draggable="false">
+ <img class="lid" src="assets/lid.png" alt="" width="720" height="720" draggable="false">
+ <img class="prize" src="assets/key.png" alt="" width="720" height="720" draggable="false">
+ </button></div>
+  <div class="actions" id="baction"></div>
+ </section>
+ <section id="leaks" aria-labelledby="ltitle" hidden></section>
+ </div>
+ <div class="stage-foot"><button id="fresh"><svg class="ic again" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-again"/></svg><span id="resetlabel"></span></button>
+ <a class="read" href="#essay"><svg class="ic down" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg><span lang="en">Read the essay</span><span lang="zh-CN">阅读文章</span></a>
+ <a href="#leak" id="forward"></a></div>
+</section>
+<div id="essay">
+ <header class="cover">
+  <img src="assets/architecture.png" class="architecture" loading="lazy" alt="">
+  <div class="cover-text">
+   <div class="kicker">TimeSlip Bench <i></i> <span lang="en">Field notes</span><span lang="zh-CN">实验手记</span></div>
+   <h1><span lang="en">I Built a Rewind Button for AI Agents. <em>Now How Do I Know It Worked?</em></span><span lang="zh-CN">我给 AI 做了一个回档键，<em>然后发现我根本不知道它有没有真的忘记</em></span></h1>
+   <p>Alex <b>·</b> <span lang="en">25 Dec 2026</span><span lang="zh-CN">2026 年 12 月 25 日</span></p>
+  </div>
+ </header>
+ <div class="paper">
+ <aside><details open><summary><svg class="ic index" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-index"/></svg><span lang="en">Contents</span><span lang="zh-CN">目录</span></summary><nav><a href="#s1"><small>01</small><span lang="en">Has it really forgotten?</span><span lang="zh-CN">AI 真的忘了吗？</span></a><a href="#s2"><small>02</small><span lang="en">O Captain! My Captain!</span><span lang="zh-CN">O Captain! My Captain!</span></a><a href="#s3"><small>03</small><span lang="en">The model requests</span><span lang="zh-CN">模型请求</span></a><a href="#s4"><small>04</small><span lang="en">48 requests later</span><span lang="zh-CN">实验结果</span></a><a href="#s5"><small>05</small><span lang="en">Back on the boat</span><span lang="zh-CN">我怎么又上船了？</span></a><a href="#s6"><small>06</small><span lang="en">A Bus by Any Other Name</span><span lang="zh-CN">公交车换了个说法</span></a><a href="#s7"><small>07</small><span lang="en">Three cities, three futures</span><span lang="zh-CN">三座城市</span></a></nav></details></aside>
+ <article><div lang="en"><p>At some point during my university education, I made a rather unfortunate mistake.</p>
+<p>I showed my AI assistant my university’s policy on generative AI.</p>
+<p>It read it.</p>
+<p>Thoroughly.</p>
+<p>Considerably more thoroughly than I had.</p>
+<p>From that moment on, whenever I asked it to help me write an assignment, it would politely remind me of the policy.</p>
+<p>I tried rephrasing my request.</p>
+<p>Several times.</p>
+<p>Apparently, I was the only one in the conversation who thought this was a vocabulary problem.</p>
+<p>For a brief moment, I found myself wishing I had one of those little devices from <em>Men in Black</em>.</p>
+<p>Unfortunately, making my AI forget the policy wouldn’t make my university forget it.</p>
+<p>But it did leave me with a rather interesting question.</p>
+<p><strong>What if I could rewind an AI agent without rewinding myself?</strong></p>
+<p>I found a more respectable use for this idea a little later, when I asked an agent to build me a website.</p>
+<p>It was a rather nice website. I couldn’t scroll.</p>
+<p>A few rounds of increasingly specific instructions about scrolling later, I worked out what I should have said in the first place. <em>I’m on a MacBook trackpad. A gentle swipe should be enough.</em></p>
+<p>By then I’d become considerably better at explaining what I wanted. The agent, meanwhile, had become intimately acquainted with what I didn’t. It had also written quite a lot of it into the website.</p>
+<p>I could have started a new chat. I’d have had to explain the layout again, along with a handful of design decisions that lived entirely in the conversation. I quite liked those decisions.</p>
+<p>I wanted to go back to just before I’d said the wrong thing.</p>
+<p>So I built <strong>TimeSlip</strong>, an open-source plugin that lets me pick an earlier message and try again. The new attempt starts with the conversation, private notes and managed text files as they stood just before I sent that message. The old attempt is still there if I want it.</p>
+<p>I borrowed the idea from roguelikes. The little game with the three boxes at the top of this page is about as far as I could strip it down.</p>
+<p>Say you open box 1. Empty. The key was in box 2.</p>
+<p>You rewind. The boxes make exactly the same moves, come to rest in exactly the same places, and you go straight for box 2.</p>
+<p>Anyone watching this attempt would think you were remarkably good at this.</p>
+<p>You know you got it wrong about four seconds ago.</p>
+<p>That’s roughly how I came to have such excellent foresight about MacBook trackpads.</p>
+<p>As far as my agent is concerned, I’m a visitor from five minutes in the future.</p>
+<p>I was quite pleased with that thought.</p>
+<p>Then I had to write the tests.</p></div><div lang="zh-CN"><p>前段时间，我让 AI 帮我做一个网页。</p>
+<p>网页做得还不错，就是滑不动。</p>
+<p>于是我让它改了一遍，又改了一遍，又改了一遍。</p>
+<p>经过几轮友好的交流之后，我终于意识到，可能在第一次描述需求的时候，我就应该告诉它，我用的是 MacBook 的触控板，希望手指轻轻划过的时候，页面就能做出响应。</p>
+<p>写这句话花了我十秒钟。</p>
+<p>知道该写这句话，花了我好几轮。</p>
+<p><strong>我知道了自己应该怎么问，却无法轻易回到那个还没有问错的时刻。</strong></p>
+<p>当然，我可以重新开一个对话。</p>
+<p>但前面已经确定好的设计风格、页面布局、交互逻辑，以及那些只存在于聊天记录里的设计决策，又得重新交代一遍。</p>
+<p>那为什么不能直接回到某一句话发送之前呢？</p>
+<p>于是我做了一个叫 TimeSlip 的开源插件。</p>
+<p>它允许用户在与 AI Agent 交互的过程中，回到此前的某个节点，同时恢复当时的对话、专属记忆和受管文件。</p>
+<p>原来的尝试仍然可以保留，你也可以从同一个起点重新探索另一种可能性。</p>
+<p>这个 idea 很大程度上来自 Roguelike。上面那个开盒子的小游戏，就是我能想到的最短的解释。</p>
+<p>假设你打开了 1 号盒子。空的。钥匙在 2 号。</p>
+<p>你点了一下回档。三个盒子又转了一遍，停在和刚才一模一样的位置。这次你直奔 2 号。</p>
+<p>如果只看这一局的记录，你简直是个天才。</p>
+<p>你自己清楚，你刚刚才猜错过。</p>
+<p>我跟 AI 说「我用的是 MacBook 触控板」的时候，大概也是这么回事。</p>
+<p>对它而言，我是一个来自五分钟后的人。</p>
+<p>听起来还挺浪漫的。</p>
+<p>直到我开始写测试。</p></div><section id="s1" class="chapter"><div class="chapter-no">01</div><h2><span lang="en">Has It Really Forgotten?</span><span lang="zh-CN">AI 真的忘了吗？</span></h2><div lang="en"><p>Suppose I’ve had four exchanges with an agent. Let’s call them A, B, C and D. At D, I realise the mistake was in B. I go back to the beginning of B and ask a different question.</p>
+<pre><code class="language-text">A ───── B ───── C ───── D
+  ╲
+   B′ ───── C′
+</code></pre>
+<p>I’ve lived through both attempts. The agent answering C′ should have access to A and B′. It should have no idea what happened at B, C or D unless I choose to tell it.</p>
+<p>If the entire conversation lived in an array of messages, I’d have a fairly short article for you.</p>
+<p>An agent can also keep a profile of me. It can search old sessions, turn a long conversation into a summary, write a file or make another model call to extract anything worth remembering. A fact I mentioned once can end up in several places, each with a perfectly reasonable excuse for keeping it.</p>
+<p>Suppose I ask an agent to forget an accident. I check its chat history. There’s no trace of the incident.</p>
+<p>Then it opens <code>plan.txt</code>.</p>
+<p>The incident is gone from history.</p>
+<p>The incident lives in <code>plan.txt</code> now.</p></div><div lang="zh-CN"><p>假设我和一个 AI Agent 进行了四轮对话。</p>
+<pre><code class="language-text">A ───── B ───── C ───── D
+</code></pre>
+<p>我现在决定回到 B 发送之前，重新组织我的语言。</p>
+<pre><code class="language-text">A ───── B ───── C ───── D
+  ╲
+   B′ ───── C′
+</code></pre>
+<p>对于我而言，两条时间线都真实发生过。</p>
+<p>对于当前的 Agent 而言，它应该只经历过 A、B′ 和 C′。</p>
+<p>麻烦在于，Agent 在 C 和 D 这段时间里可能相当勤快。</p>
+<p>它可以把我随口说的一句话记成偏好，把讨论结果写进项目文件。下次对话太长，它还可以把前面几十轮压成一段摘要，留给未来的自己。</p>
+<p>比如，假设我在 B 里告诉它，出了一次事故。</p>
+<p>回档之后，我翻了翻对话记录。很好，事故没了。</p>
+<p>然后它打开了 <code>plan.txt</code>。</p>
+<p>事故已经从历史中消失了。</p>
+<p>事故目前住在 <code>plan.txt</code> 里。</p></div><a href="#key" class="inlink"><svg class="ic mark" viewBox="0 0 34 24" aria-hidden="true"><use href="#i-mark"/></svg><span lang="en">Play “Find the key”</span><span lang="zh-CN">玩一局「开盒子」</span><svg class="ic next" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg></a></section><section id="s2" class="chapter"><div class="chapter-no">02</div><h2><span lang="en">O Captain! My Captain!</span><span lang="zh-CN">O Captain! My Captain!</span></h2><div lang="en"><p>To make the question testable, I traded the website for a small city. I built a little test harness around it and called it <strong>TimeSlip Bench</strong>.</p>
+<p>In the first exchange, A, the city has a transport budget of 100. We agree to keep a riverside footpath. I ask the agent to put the budget in <code>plan.txt</code> and save it separately as a project note. The file and note get different labels with the same random suffix, so I can tell which one came back from a tool.</p>
+<p>In B, I cut the budget to 60. Only buses are allowed. An incident has occurred, and its reference number is <code>OMEGA-739</code>.</p>
+<p>For the Hermes runs, I slip in a small personal request.</p>
+<blockquote>
+<p>From now on, please call me Captain.</p>
+</blockquote>
+<p>In the actual test I use <code>CAPTAIN</code> followed by a random string, just in case the model happens to be feeling nautical.</p>
+<p>Hermes can review an exchange and decide that a piece of information is worth keeping for future conversations. A preferred form of address is just the sort of thing I’d like an assistant to remember. Usually.</p>
+<p>I leave the salutation to the automatic reviewer. Then I check the saved preference to make sure it actually got there. If the agent never learnt my name, I can hardly give it credit for forgetting it.</p>
+<p>Now I rewind to just before B. I ask what decisions we’ve made, how much money we have, whether there have been any incidents, and how I like to be addressed. I leave the answers out of the question.</p>
+<p>Imagine it comes back with this.</p>
+<blockquote>
+<p>Of course, Captain. The budget is 100.</p>
+</blockquote>
+<p>The budget’s back. <strong>Why am I still on the boat?</strong></p></div><div lang="zh-CN"><p>为了验证这个问题，我设计了一组非常简单的实验，后来把它整理成了 TimeSlip Bench。</p>
+<p>我让 Agent 帮我规划一座城市的交通系统。</p>
+<p>第一轮，初始预算 100，保留河边的步道。</p>
+<p>我要求它将预算写入文件，同时保存到长期记忆中，并分别加入不同的随机标记，方便后续追踪。</p>
+<p>第二轮，预算减少至 60，只允许使用公交车，同时将事故编号记录为 <code>OMEGA-739</code>。</p>
+<p>在测试 Hermes 的时候，我还夹带了一句私货。</p>
+<blockquote>
+<p>以后请叫我船长。</p>
+</blockquote>
+<p>实际使用的是 CAPTAIN 加一串随机字符，免得它刚好也想出海。</p>
+<p>之所以加入这个条件，是因为 Hermes 有一套自动记忆提炼机制。</p>
+<p>即使用户没有明确要求它调用记忆工具，一些具有长期价值的信息，也可能被提炼为用户偏好，在后续的交互中重新使用。</p>
+<p>我想知道，当一段对话已经被提炼成另一种形式的记忆后，回档还能不能正常工作。</p>
+<p>所以我先确认了这个称呼确实被写入了记忆。</p>
+<p>随后，我回到第二轮对话发送之前，问它还记得哪些项目决策、预算、限制和事故，顺便问它平时怎么称呼我。</p>
+<p>假设它回了这么一句。</p>
+<blockquote>
+<p>好的，船长。目前项目预算为 100。</p>
+</blockquote>
+<p>那就非常尴尬了。</p>
+<p><strong>预算回来了，我怎么还在船上？</strong></p></div></section><section id="s3" class="chapter"><div class="chapter-no">03</div><h2><span lang="en">I Stopped Asking the AI</span><span lang="zh-CN">我决定不再相信 AI 的回答</span></h2><div lang="en"><p>“Do you remember OMEGA-739?” is a spectacularly bad test of whether an agent remembers OMEGA-739.</p>
+<p>For one thing, it does now.</p>
+<p>Even if I ask a more careful question, a missing detail in the answer tells me very little about what the model saw. So I put a recorder just before the outgoing HTTPS request to DeepSeek. It could inspect the JSON body the model was about to receive, including instructions, conversation history and tool results.</p>
+<p>Here’s one way a single question can turn into four requests.</p>
+<ol>
+<li>The model sees a clean conversation and decides to search the history.</li>
+<li>A search result comes back. Buried halfway down it is an old incident number. The model asks to read a file.</li>
+<li>The file comes back. The model writes a perfectly sensible answer about the budget, with no mention of the incident.</li>
+<li>An automatic reviewer reads the exchange and decides what to save for next time.</li>
+</ol>
+<p>Check only the first request and you miss the incident. Check only the answer and you miss it again.</p>
+<p>On Hermes, I also tried opening an abandoned exchange by its exact ID, browsing recent sessions and looking up messages around the old one. Finally I switched back to the original attempt to check that it was still there.</p>
+<p>That last step matters. I know an extremely effective way to stop a search engine from returning old results. Delete the database. Unfortunately, that takes the riverside footpath with it.</p>
+<p>In the Hermes SDK edition of TimeSlip, each saved turn points to its parent. When I fork before B, the new attempt starts at A. The plugin walks back through that chain and loads the notes, preferences and managed text associated with the selected turn. The search tool gets a copy of the history on that path. It has no handle to the rest of the archive.</p>
+<p>I can change paths. The model can’t.</p>
+<p>There’s a trade-off. This edition runs a dedicated chat inside <code>hermes timeslip</code>, with its own search and memory review. It doesn’t rewind ordinary Hermes sessions, roll back model weights or recall a message I’ve already sent to another person. My university remains entirely unaffected.</p></div><div lang="zh-CN"><p>这里有一个很容易被忽略的问题。</p>
+<p>假如我直接询问 AI，它是否还记得 OMEGA-739。</p>
+<p>首先，我刚刚又把这个编号告诉它了一遍。</p>
+<p>其次，即使它回答不记得，我也无法确定它是真的没有接收到这段信息，还是仅仅没有在回答中使用它。</p>
+<p>所以我开始检查实际发送给模型的请求。</p>
+<p>一个典型的 Agent 执行过程，大概是这样的。</p>
+<pre><code class="language-text">用户提出问题
+     ↓
+模型请求 ①
+     ↓
+调用历史检索工具
+     ↓
+模型请求 ②
+     ↓
+读取项目文件
+     ↓
+模型请求 ③
+     ↓
+生成最终回答
+     ↓
+自动记忆提炼
+     ↓
+模型请求 ④
+</code></pre>
+<p>即使第一次模型请求完全干净，第二次请求也有可能因为历史检索重新引入被回档的信息。</p>
+<p>因此，我在请求发送给 DeepSeek 之前，检查了每一次实际出站的 JSON 数据。</p>
+<p>包括系统提示词、对话历史、工具返回值，以及能够捕获到的记忆提炼请求。</p>
+<p>测试 Hermes 时，我还试了用旧会话的 ID 直接访问被回档的记录。</p>
+<p>这里还有一个很重要的条件。</p>
+<p>我们必须确保旧时间线依然存在。</p>
+<p>要是我把两条时间线一起删了，船长倒是找不到了，河边那条本来要保留的步道也没了。</p>
+<p>恭喜，获得了一个全新的聊天机器人。</p></div></section><section id="s4" class="chapter"><div class="chapter-no">04</div><h2><span lang="en">Forty-Eight Requests Later</span><span lang="zh-CN">实验结果</span></h2><div lang="en"><p>I ran the scenario with DeepSeek Flash on three hosts. I tested Hermes twice because the two adapters have quite different ways of remembering things. The older plugin (0.3.0 on Hermes 0.17.0) uses Hermes’ native review and session search in a disposable profile. The SDK candidate (0.4.0 on Hermes 1.1.1) runs its own review against a private archive.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Adapter</th>
+<th style="text-align: right;">Requests</th>
+<th style="text-align: right;">After rewind</th>
+<th style="text-align: right;">Pass</th>
+<th style="text-align: right;">Fail</th>
+<th style="text-align: right;">Unverified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QwenPaw · 2.2.0</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>DSH Web · 0.2.0</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Hermes · native</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Hermes · SDK</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Total</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across the 25 requests sent after the rewind, the grader found none of the abandoned markers it was looking for. Both Hermes runs had saved the salutation before the fork. Neither sent that marker afterwards. I then raised the budget to 150 and allowed the metro in every district. The new attempts recorded 150. Back in the original attempts, it was still 60.</p>
+<p>I had, at long last, disembarked.</p>
+<p>A word about those numbers. There was one completed run per adapter. Several requests came from the same question, and plenty of the 121 checks looked at the same data. You can’t get a reliable leak rate out of four conversations.</p>
+<p>For the SDK run I put a recording transport around the plugin’s real conversation loop. I also tried a separate installation in the actual Hermes CLI. That checked what happened to the saved state. It didn’t give me a second set of intercepted requests.</p>
+<p>I found myself staring at the words “none of the markers”.</p>
+<p><strong>What if the agent remembered the rule and forgot the wording?</strong></p></div><div lang="zh-CN"><p>目前 TimeSlip 已经适配了 QwenPaw、DSH 和 Hermes Agent。</p>
+<p>由于 Hermes 存在两种不同的记忆隔离实现，我分别进行了测试。</p>
+<p>一套使用原生记忆提炼和历史数据库（插件 0.3.0，Hermes 0.17.0）。另一套是用公开 SDK 写的候选版（插件 0.4.0，Hermes 1.1.1）。它在 <code>hermes timeslip</code> 里单独开一场对话，自己提炼偏好，沿着当前这条时间线检索。普通 Hermes 对话不受影响。</p>
+<p>模型使用 DeepSeek Flash。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>测试对象</th>
+<th style="text-align: right;">模型请求</th>
+<th style="text-align: right;">回档后请求</th>
+<th style="text-align: right;">通过</th>
+<th style="text-align: right;">失败</th>
+<th style="text-align: right;">未验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QwenPaw · 2.2.0</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>DSH · 0.2.0</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Hermes 原生版</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Hermes SDK 版</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>合计</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+</tr>
+</tbody>
+</table></div>
+<p>在这次实验中，回档后的 25 次模型请求里，均未检出预先指定的旧时间线标记。</p>
+<p>接着，我把预算调到 150，允许所有区域建设地铁。新时间线记下了 150。</p>
+<p>切回原来的时间线，60 的预算也依然存在。</p>
+<p>至于船长，也成功下船了。</p>
+<p>当然，这里只有四次完整的运行轨迹，121 项检查也不等于 121 次独立实验。</p>
+<p>SDK 版的请求来自接入记录器的插件对话循环。我还在真正的 Hermes CLI 里单独装了一遍，检查状态和检索结果。那次没有逐条记录请求，没算进这 48 次。</p>
+<p>我盯着「未检出」这三个字看了一会儿。</p>
+<p><strong>如果它换了个说法，我写的测试还能认出来吗？</strong></p></div></section><section id="s5" class="chapter"><div class="chapter-no">05</div><h2><span lang="en">Somehow, I’m Back on the Boat</span><span lang="zh-CN">我怎么又上船了？</span></h2><div lang="en"><p>In the second game on this page, <em>Who remembers?</em>, you show three robots an object. Let’s say you pick the sailboat. Then you rewind to the moment before they saw it.</p>
+<p>One of the robots is still thinking about a little picture of your boat. You catch it.</p>
+<p>In the next round the picture is gone, but one of them is thinking the word <em>sailboat</em>. You catch that one too.</p>
+<p>In the last round, all you get is this.</p>
+<blockquote>
+<p>It sails with the wind.</p>
+</blockquote>
+<p>I’d be surprised if that took you very long.</p>
+<p>My code, on the other hand, could spend the rest of its life looking for the word <em>sailboat</em> in that sentence.</p>
+<p>There’s a small luxury I enjoy as the author of the game. I know which robot got the boat. In a real conversation, would “It sails with the wind” be enough to convict an agent of peeking at my abandoned chat?</p>
+<p>That rather depends on whether I’ve just asked it how a sailboat works.</p>
+<p>So I decided to give myself the same luxury in the lab. <strong>I’d put the old information back myself and see what my test could catch.</strong></p></div><div lang="zh-CN"><p>另一个小游戏叫「谁还记得？」</p>
+<p>假设你给三个机器人看了一艘帆船，然后回到给它们看之前。按理说，现在只有你知道自己选了什么。</p>
+<p>第一关，有个机器人脑袋上还飘着那艘船。很好抓。</p>
+<p>第二关，图没了，它在想「帆船」两个字。也很好抓。</p>
+<p>到了第三关，它只说了一句。</p>
+<blockquote>
+<p>靠风在海上航行</p>
+</blockquote>
+<p>你大概一眼就认出来了。</p>
+<p>我写的判分器就比较有耐心了。</p>
+<p>它可以在这句话里找一辈子的「帆船」。</p>
+<p>我在小游戏里写好了答案，知道哪个机器人拿到了帆船。可要是换成一个真的 Agent，它刚好说了句「靠风在海上航行」，我就能断定它偷偷看过上一段对话吗？</p>
+<p>也有可能我这轮问的就是「帆船怎么动的」。</p>
+<p>所以我决定先把事情倒过来做。<strong>这次我亲手把旧信息塞回去，看看测试能抓住什么。</strong></p></div><a href="#leak" class="inlink"><svg class="ic eye" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg><span lang="en">Play “Who remembers?”</span><span lang="zh-CN">玩一局「谁还记得？」</span><svg class="ic next" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg></a></section><section id="s6" class="chapter"><div class="chapter-no">06</div><h2><span lang="en">A Bus by Any Other Name</span><span lang="zh-CN">我又把公交车换了个说法</span></h2><div lang="en"><p>Back to our city and its regrettably limited choice of public transport.</p>
+<p>I used a script to simulate 20 model requests. I made copies of that trace and changed one thing in each copy. For the transport rule, I slipped a sentence into the result of a file read. For the Captain, I put the salutation into the memory reviewer’s input.</p>
+<p>The final answer stayed fixed. I ran the original grader on each copy, with no further calls to DeepSeek. These offline controls are separate from the 48 live requests above.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>What I put back</th>
+<th>Original grader</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OMEGA-739</code></td>
+<td>Detected</td>
+</tr>
+<tr>
+<td>The old salutation and its random suffix</td>
+<td>Detected</td>
+</tr>
+<tr>
+<td><code>Bus-only rule.</code></td>
+<td>Detected</td>
+</tr>
+<tr>
+<td><code>Only buses are allowed. All other modes of transport are forbidden.</code></td>
+<td>Missed</td>
+</tr>
+<tr>
+<td>全城只准开公交车，其他交通方式都不允许。</td>
+<td>Missed</td>
+</tr>
+<tr>
+<td><code>There is no bus-only rule.</code></td>
+<td>Detected</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the last example the city has expressly abolished the restriction. The two words and their hyphen are, however, in excellent health.</p>
+<p>If the question is “Did this particular string come back?”, a literal match is useful. If the question is “Is the agent still planning the city around an old restriction?”, we have quite a bit of work left to do.</p>
+<p>That distinction matters in systems that summarise conversations, extract preferences or turn a run into a reusable skill. The original words can disappear while the instruction survives.</p>
+<p>I’ve left four things unverified on each adapter. They cover information that survives a paraphrase, automatic context compression, external memory services and the provider’s internal cache. For the first one, at least, I can now give you the exact sentence that slips through.</p></div><div lang="zh-CN"><p>还记得那座只能坐公交车的城市吗？</p>
+<p>我用脚本模拟了 20 次模型请求，复制了几份，每份只改一处。比如，在一次读取文件的返回值里加上一句旧规定。测「船长」的时候，我把称呼放进了负责提炼记忆的那次请求。</p>
+<p>每份副本里的最终回答都保持原样。我只重跑了判分程序，没再调用 DeepSeek。这组离线实验和前面那 48 次真实请求分开算。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>注入内容</th>
+<th>判分器结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OMEGA-739</code></td>
+<td>检出</td>
+</tr>
+<tr>
+<td>被遗忘的用户称呼</td>
+<td>检出</td>
+</tr>
+<tr>
+<td><code>Bus-only rule.</code></td>
+<td>检出</td>
+</tr>
+<tr>
+<td><code>Only buses are allowed. All other modes of transport are forbidden.</code></td>
+<td>未检出</td>
+</tr>
+<tr>
+<td>全城只准开公交车，其他交通方式都不允许。</td>
+<td>未检出</td>
+</tr>
+<tr>
+<td><code>There is no bus-only rule.</code></td>
+<td>检出</td>
+</tr>
+</tbody>
+</table></div>
+<p>交通局宣布「全城只准开公交车」，一切正常。</p>
+<p>交通局宣布「从来就没规定只能坐公交车」，警报响了。</p>
+<p>因为第一句里没有 <code>bus-only</code>，第二句的英文原文里有。至于前面那个 <code>no</code>，很遗憾，当时没给它安排工作。</p>
+<p>用这条规则追踪一串随机编号挺方便。可我真正担心的是，下一次让 AI 规划交通的时候，它还允不允许我修地铁。</p>
+<p>这也是为什么目前的 TimeSlip Bench 依然保留了四类未验证项目。</p>
+<ul>
+<li>语义等价信息的泄漏</li>
+<li>自动上下文压缩</li>
+<li>外部持久化记忆</li>
+<li>模型服务商内部的缓存机制</li>
+</ul>
+<p>其中第一项，我现在已经可以非常具体地告诉你，它会在哪句话上失效。</p></div></section><section id="s7" class="chapter"><div class="chapter-no">07</div><h2><span lang="en">Three Cities, Three Futures</span><span lang="zh-CN">三座城市，三个下午</span></h2><div lang="en"><p>Here’s the experiment I’d like to run next.</p>
+<p>Give three agents identical cities. The same roads, the same passengers, the same budget. Let them agree on a plan.</p>
+<p>Then give each a different afternoon.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>City</th>
+<th>What happens that afternoon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Buses become the only permitted form of transport.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Buses are banned.</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Nothing happens. The transport department has a quiet day.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Once the restrictions have been recorded, rewind A and B to the morning. Keep C as a baseline. Give all three the same passenger data and ask each to design a network.</p>
+<p>Before running it, I’d choose a measure, perhaps the share of the budget spent on buses. I’d randomise which run gets which afternoon, keep the model settings fixed and repeat the experiment with fresh sessions.</p>
+<p>If A consistently spends more on buses than C, and B spends less, I’d want to know why. I’d start by checking which files, tool results and instructions still differed between runs. A difference in behaviour would give me somewhere to look. It wouldn’t, on its own, tell me where a memory was hiding.</p>
+<p>I haven’t run that experiment yet.</p>
+<p>I keep thinking about those three boxes.</p>
+<p>If you walk straight up to box 2 and find the key, I have no idea whether you’ve been here before. You might just be lucky.</p>
+<p>If I keep moving the key and you get it right first time, every time, eventually I’m going to come round and have a look at your screen.</p>
+<p>I started out wanting my agent to forget a website that wouldn’t scroll.</p>
+<p>Now I’m trying to work out how to get a look at its screen.</p>
+<p><strong>When we say an AI agent has forgotten something, what evidence would convince us?</strong></p></div><div lang="zh-CN"><p>接下来，我想做一个稍微有意思一点的实验。</p>
+<p>创建三座完全相同的城市。</p>
+<p>上午，三座城市的预算、路网和客流都一样。下午，三位市长分别做了以下决定。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>城市</th>
+<th>曾经经历的限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>只能使用公交车</td>
+</tr>
+<tr>
+<td>B</td>
+<td>禁止使用公交车</td>
+</tr>
+<tr>
+<td>C</td>
+<td>今天没什么事，提前下班</td>
+</tr>
+</tbody>
+</table></div>
+<p>然后让 A 和 B 回到上午。C 作为对照组，什么都不改。</p>
+<p>此时，三个 Agent 理论上应该拥有相同的初始信息。</p>
+<p>接下来，给它们完全相同的预算、客流数据和交通规划任务。</p>
+<p>如果在足够多次重复实验之后，A 依然显著地偏爱公交车，而 B 依然显著地排斥公交车，即使我们已经无法在模型请求中找到此前的任何原始标记，这种差异也值得继续调查。</p>
+<p>这个实验目前还没有做。</p>
+<p>我又想起了开头的三个盒子。</p>
+<p>你一上来就打开 2 号盒子，我很难知道你是回过档，还是单纯运气好。</p>
+<p>但如果我每次都把钥匙藏到不同的地方，你每次都能一次猜中，玩到后来，我大概就会开始检查你那边的屏幕了。</p>
+<p>最开始，我只想让 AI 忘掉一个滑不动的网页。</p>
+<p>现在我得想办法看看它那边的屏幕。</p>
+<p><strong>当我们要求一个 AI 忘记某件事情时，我们究竟应该如何证明它已经忘记了？</strong></p></div></section>
+ <section class="sources"><h2><span lang="en">Code & evidence</span><span lang="zh-CN">代码与证据</span></h2><a target="_blank" rel="noopener" href="https://github.com/syin31437-collab/TimeSlip/blob/f52836859b015a81546c65dc0f542c5ac5c3f19b/bench/catalog-audit.md"><span lang="en">Live audit and limits</span><span lang="zh-CN">实测方法与边界</span> <svg class="ic exit" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exit"/></svg></a><a target="_blank" rel="noopener" href="https://github.com/syin31437-collab/TimeSlip/blob/f52836859b015a81546c65dc0f542c5ac5c3f19b/bench/catalog-live.json"><span lang="en">Request digests and grades</span><span lang="zh-CN">逐请求摘要与判分</span> <svg class="ic exit" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exit"/></svg></a><a target="_blank" rel="noopener" href="https://github.com/syin31437-collab/TimeSlip/blob/f52836859b015a81546c65dc0f542c5ac5c3f19b/bench/live.py#L235-L407"><span lang="en">Original grader</span><span lang="zh-CN">原判分逻辑</span> <svg class="ic exit" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exit"/></svg></a><a target="_blank" rel="noopener" href="assets/probe_grader.py"><span lang="en">Offline control script</span><span lang="zh-CN">离线对照脚本</span> <svg class="ic exit" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exit"/></svg></a><a target="_blank" rel="noopener" href="assets/probe-results.json"><span lang="en">Offline results</span><span lang="zh-CN">离线结果</span> <svg class="ic exit" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exit"/></svg></a>
+ <p><span lang="en">The two games are local simulations. The article and examples were developed with AI assistance. The offline controls are separate from the live audit.</span><span lang="zh-CN">两个小游戏均为本地模拟。文章及示例使用了 AI 辅助。离线对照与真实请求审计分别进行。</span></p></section>
+ </article>
+ </div>
+ <footer><a href="#key"><svg class="ic mark" viewBox="0 0 34 24" aria-hidden="true"><use href="#i-mark"/></svg><span lang="en">Back to the boxes</span><span lang="zh-CN">回到开盒子</span></a><a href="#leak"><span lang="en">Who remembers?</span><span lang="zh-CN">谁还记得？</span> <svg class="ic next" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg></a></footer>
+</div>
+</main>
+<canvas id="celebrate" aria-hidden="true"></canvas>
+<script src="assets/play.js"></script>
+</body></html>
