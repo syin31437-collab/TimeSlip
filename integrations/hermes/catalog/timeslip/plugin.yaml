@@ -1,0 +1,8 @@
+name: timeslip
+version: 0.4.0
+description: "Rewind a protected DeepSeek chat together with its private notes, preferences, searchable history and text files."
+author: Alex
+license: Apache-2.0
+requires_hermes: ">=1.1.1"
+optional_env:
+  - DEEPSEEK_API_KEY

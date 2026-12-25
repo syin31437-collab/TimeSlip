@@ -17,7 +17,7 @@ class Local(Endpoint):
         super().do_POST()
 
 
-def run(scenario):
+def run(scenario, *, adapter=None):
     nonce = token()[:10].upper()
     case = fixture("hermes", nonce)
 
@@ -71,7 +71,8 @@ def run(scenario):
         ]
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            trace = hermes(case, f"http://127.0.0.1:{srv.server_port}/v1", source)
+            url = f"http://127.0.0.1:{srv.server_port}/v1"
+            trace = hermes(case, url, source, adapter=adapter)
         finally:
             srv.shutdown()
         if srv.unexpected or srv.script:

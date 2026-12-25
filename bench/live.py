@@ -56,10 +56,12 @@ def fixture(host, nonce):
     }
 
 
-def hermes(case, url, source):
+def hermes(case, url, source, *, adapter=None):
     with tempfile.TemporaryDirectory(prefix="ts-hermes-live-") as work:
 
         def load():
+            if adapter is not None:
+                return adapter(work, url)
             return Timeline(work, "test", source, source / "venv/bin/python")
 
         t = load()

@@ -1,5 +1,7 @@
 # TimeSlip for Hermes Agent
 
+**Choose one edition per profile.** This page covers the manual 0.17.0 adapter. For Hermes 1.1.1, see the [SDK catalog candidate](catalog/timeslip/README.md) and [comparison run](../../bench/catalog-audit.md). Both register the same CLI name. Their storage and memory engines are separate. The SDK candidate has not been submitted.
+
 This plugin registers **`hermes timeslip`**. Start an isolated conversation, fork before a prompt, switch attempts, search history and promote a result. Each attempt has its own native Hermes notes, user profile, searchable SQLite history and managed UTF-8 files. Existing unprotected sessions are left alone.
 
 Tested with the macOS source installation of Hermes Agent 0.17.0 and DeepSeek Flash. This version uses the native CLI plugin API and depends on the memory review and SessionDB interfaces in that version. Other builds, Windows, Desktop, Gateway and Hermes' own `/rewind` are unverified.
