@@ -33,7 +33,13 @@ Protected chats use their own memory and text files. To grant temporary access t
 
 **[Hermes Agent 0.17.0](integrations/hermes/README.md)** · Install the native CLI plugin and run `hermes timeslip --chat transit`. Use `/slip fork 2` to branch before turn two, `/slip back` to return and `/slip adopt` to promote. The plugin waits for native background review and restores a private home containing MEMORY.md, USER.md, a SQLite session database with its full-text index and managed files. `/slip peek QUESTION` asks the model without committing a turn. Existing ordinary sessions and external providers remain outside this protection.
 
-**[DSH Web 0.3.0-rc.4](integrations/dsh/README.md)** · In Plugins, enable experimental custom plugin indexes and add [the publisher index](https://raw.githubusercontent.com/syin31437-collab/TimeSlip/main/index.json) under Discover. Alternatively, download [the tarball](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/dsh-timeslip-0.1.0.tgz) and run the following from its directory with Node 24 and pnpm 10.
+**[DSH Web 0.3.0-rc.4](integrations/dsh/README.md)** · In Plugins, enable experimental custom plugin indexes and under Discover add the publisher's Git index.
+
+```text
+git+https://github.com/syin31437-collab/TimeSlip.git
+```
+
+Alternatively, use the [JSON index](https://raw.githubusercontent.com/syin31437-collab/TimeSlip/main/index.json) or download [the tarball](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/dsh-timeslip-0.1.0.tgz) and run the following from its directory with Node 24 and pnpm 10.
 
 ```sh
 dsh plugin --profile web add "$PWD/dsh-timeslip-0.1.0.tgz"

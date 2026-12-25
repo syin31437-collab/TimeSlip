@@ -34,7 +34,13 @@ TimeSlip 给 **QwenPaw、DeepSeek Harness（DSH Web）和 Hermes Agent** 加了�
 
 **Hermes**　[安装插件](integrations/hermes/README.md)后运行 `hermes timeslip --chat transit`。输入 `/slip list` 找到想改的那句，`/slip fork 2` 从第二句之前另试，`/slip back` 返回，`/slip adopt` 采用。想先问一句又不留下这次问答，可以用 `/slip peek 目前的预算是多少？`。这个命令使用模型，`/slip state` 和 `/slip search 关键词` 则只在本地查询。
 
-**DSH Web**　可以在「插件」里启用实验性的「自定义插件索引」，在「发现」中添加[作者维护的索引](https://raw.githubusercontent.com/syin31437-collab/TimeSlip/main/index.json)。也可以下载 [dsh-timeslip-0.1.0.tgz](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/dsh-timeslip-0.1.0.tgz)，在下载目录执行。使用上表的 DSH 版本、Node 24 和 pnpm 10。
+**DSH Web**　可以在「插件」里启用实验性的「自定义插件索引」，在「发现」中添加作者维护的 Git 索引。
+
+```text
+git+https://github.com/syin31437-collab/TimeSlip.git
+```
+
+也可以使用[备用 JSON 索引](https://raw.githubusercontent.com/syin31437-collab/TimeSlip/main/index.json)，或下载 [dsh-timeslip-0.1.0.tgz](https://github.com/syin31437-collab/TimeSlip/releases/download/multi-host-v0.1.0/dsh-timeslip-0.1.0.tgz)，在下载目录执行。使用上表的 DSH 版本、Node 24 和 pnpm 10。
 
 ```sh
 dsh plugin --profile web add "$PWD/dsh-timeslip-0.1.0.tgz"
