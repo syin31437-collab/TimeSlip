@@ -1,6 +1,36 @@
 # TimeSlip for Hermes Agent
 
-**Choose one edition per profile.** This page covers the manual 0.17.0 adapter. For Hermes 1.1.1, see the [SDK catalog candidate](catalog/timeslip/README.md) and [comparison run](../../bench/catalog-audit.md). Both register the same CLI name. Their storage and memory engines are separate. The SDK candidate has not been submitted.
+**Use one edition per Hermes profile.** Both register `hermes timeslip`. They use different storage formats and do not import each other’s history.
+
+| Tested on macOS | TimeSlip version | What follows the selected conversation |
+| --- | --- | --- |
+| Hermes Agent 1.1.1 | [0.4.0 SDK candidate](#sdk-install) · [catalog PR #176275](https://github.com/NousResearch/hermes-agent/pull/176275) | Private notes, preferences, managed text and literal search over the selected turns |
+| Hermes Agent 0.17.0 | [0.3.0 manual release](#install-the-published-version) | A disposable native profile, including its memory review, full-text index and managed files |
+
+## SDK install
+
+**0.4.0 has been submitted for catalog review.** The [GitHub release](https://github.com/syin31437-collab/TimeSlip/releases/tag/multi-host-v0.3.0) still contains 0.3.0. You can try the exact source submitted for review from a full clone of [TimeSlip](https://github.com/syin31437-collab/TimeSlip). Use Hermes Agent 1.1.1 in a fresh, dedicated profile. From the repository root, run this in Bash or Zsh.
+
+```sh
+(
+  set -eo pipefail
+  plugins="${HERMES_HOME:-$HOME/.hermes}/plugins"
+  mkdir -p "$plugins"
+  if [ -e "$plugins/timeslip" ] || [ -L "$plugins/timeslip" ]; then
+    echo "TimeSlip already exists here. Choose a different Hermes profile." >&2
+    exit 1
+  fi
+  git archive f52836859b015a81546c65dc0f542c5ac5c3f19b:integrations/hermes/catalog timeslip | tar -x -C "$plugins"
+  hermes plugins enable timeslip
+  hermes timeslip --chat transit --ask '/slip branches'
+)
+```
+
+A fresh chat prints `* main · start` without calling a model. To chat, configure `DEEPSEEK_API_KEY` through Hermes in that profile and run `hermes timeslip --chat transit`. Prompts, read-only questions and memory reviews can incur charges.
+
+This edition runs its own memory review every ten saved turns by default. It searches only the selected path and stores the archive in a local, unencrypted SQLite database. Ordinary Hermes chats and global memory stay outside the plugin. No workspace, MCP or shell access. [Commands and limits](catalog/timeslip/README.md) · [Comparison with the manual release](../../bench/catalog-audit.md)
+
+## Manual release for Hermes Agent 0.17.0
 
 This plugin registers **`hermes timeslip`**. Start an isolated conversation, fork before a prompt, switch attempts, search history and promote a result. Each attempt has its own native Hermes notes, user profile, searchable SQLite history and managed UTF-8 files. Existing unprotected sessions are left alone.
 
